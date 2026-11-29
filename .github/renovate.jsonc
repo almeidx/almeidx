@@ -6,17 +6,15 @@
 	"lockFileMaintenance": {
 		"automerge": true,
 		"enabled": true,
-		"schedule": ["* 0-8 * * 6"],
+		"schedule": ["* 0-8 * * 5"],
 	},
 	"minimumReleaseAge": "1 day",
 	"packageRules": [
 		{
 			"automerge": true,
-			"automergeType": "pr",
 			"groupName": "patch/minor dependencies",
 			"groupSlug": "all-non-major",
 			"matchUpdateTypes": ["patch", "minor"],
-			"schedule": ["* 0-8 * * 6"],
 		},
 		{
 			"enabled": true,
@@ -32,10 +30,18 @@
 				"!docker.io/kindest/node",
 			],
 		},
+		{
+			"enabled": false,
+			"matchDepTypes": ["engines"],
+		},
+		{
+			"matchUpdateTypes": ["lockFileMaintenance"],
+			"minimumReleaseAge": null,
+		},
 	],
 	"postUpdateOptions": ["pnpmDedupe"],
 	"prHourlyLimit": 0,
 	"rangeStrategy": "bump",
-	"schedule": ["* 0-8 * * 6"],
+	"schedule": ["* 0-8 * * 5"],
 	"timezone": "Europe/Lisbon",
 }
