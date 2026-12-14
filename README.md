@@ -16,7 +16,15 @@ Hi 👋, I'm a Software Engineer based in <img width="20" align="center" src="ht
 
 - 🔨 **[discord-ban-sync](https://github.com/almeidx/discord-ban-sync)** - Sync bans across multiple Discord servers
 - 🔄 **[versi](https://github.com/almeidx/versi)** - A native GUI application for managing Node.js versions
+- 📸 **[blink](https://github.com/almeidx/blink)** - A native screenshot and screen recording app for KDE Plasma, inspired by ShareX
+- 📊 **[watchpoint](https://github.com/almeidx/watchpoint)** - A native Linux task manager modelled on the Windows Task Manager
+- 🪣 **[bucky](https://github.com/almeidx/bucky)** - A desktop browser for S3-compatible object storage
+- 👁️ **[uatu](https://github.com/almeidx/uatu)** - Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts
+- 🩹 **[wpdiff](https://github.com/almeidx/wpdiff)** - Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes
+- 🧱 **[discore](https://github.com/almeidx/discore)** - A lightweight, functional Discord bot framework built on @discordjs/core
+- 🔔 **[version-check](https://github.com/almeidx/version-check)** - Headless version/update detection for web apps, for refresh-to-update prompts
 - 💻 **[repl](https://github.com/almeidx/repl)** - A browser-based TypeScript/JavaScript REPL powered by WebContainers
 - 🔍 **[diff](https://github.com/almeidx/diff)** - Compare versions of npm packages and WordPress plugins with a visual diff viewer
 - 🧩 **[serialize](https://github.com/almeidx/serialize)** - A client-side tool for parsing, editing, and converting PHP serialized data
 - 🔪 **[fogdex](https://fogdex.almeidx.dev)** - A Dead by Daylight killer/survivor/perk reference sheet with specs
+- 🖼️ **[image-generation-benchmarks](https://almeidx.github.io/image-generation-benchmarks/)** - Reproducible benchmarks for JavaScript image generation libraries across runtimes, scenarios, and output formats

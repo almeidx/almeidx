@@ -2,107 +2,158 @@
 import ExternalLink from "@/components/external-link.astro";
 import BaseLayout from "@/layouts/base-layout.astro";
 
-const featuredProjects = [
+const groups = [
 	{
-		description: "Owner and developer of the leveling bot with no paywalls",
-		github: "https://github.com/almeidx/lurkr-website",
-		title: "Lurkr",
-		website: "https://lurkr.gg",
+		projects: [
+			{
+				description: "Owner and developer of the Discord leveling bot with no paywalls",
+				github: "https://github.com/almeidx/lurkr-website",
+				title: "Lurkr",
+				website: "https://lurkr.gg",
+			},
+			{
+				description: "Contributor to the leading Discord bot library for JavaScript/TypeScript",
+				github: "https://github.com/discordjs/discord.js",
+				title: "Discord.js",
+				website: "https://discord.js.org",
+			},
+			{
+				description: "Maintainer of TypeScript definitions for the Discord API",
+				github: "https://github.com/discordjs/discord-api-types",
+				title: "Discord API Types",
+				website: "https://discord-api-types.dev",
+			},
+		],
+		title: "Featured",
 	},
 	{
-		description: "Contributor to the leading Discord bot library for JavaScript/TypeScript",
-		github: "https://github.com/discordjs/discord.js",
-		title: "Discord.js",
-		website: "https://discord.js.org",
+		projects: [
+			{
+				description: "A native GUI application for managing Node.js versions",
+				github: "https://github.com/almeidx/versi",
+				title: "Versi",
+			},
+			{
+				description: "A native screenshot and screen recording app for KDE Plasma, inspired by ShareX",
+				github: "https://github.com/almeidx/blink",
+				title: "Blink",
+			},
+			{
+				description: "A native Linux task manager modelled on the Windows Task Manager",
+				github: "https://github.com/almeidx/watchpoint",
+				title: "Watchpoint",
+			},
+			{
+				description: "A desktop browser for S3-compatible object storage",
+				github: "https://github.com/almeidx/bucky",
+				title: "Bucky",
+			},
+		],
+		title: "Desktop Apps",
 	},
 	{
-		description: "Maintainer of TypeScript definitions for the Discord API",
-		github: "https://github.com/discordjs/discord-api-types",
-		title: "Discord API Types",
-		website: "https://discord-api-types.dev",
+		projects: [
+			{
+				description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
+				github: "https://github.com/almeidx/diff",
+				title: "Diff",
+				website: "https://diff.almeidx.dev",
+			},
+			{
+				description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
+				github: "https://github.com/almeidx/repl",
+				title: "REPL",
+				website: "https://repl.almeidx.dev",
+			},
+			{
+				description: "A client-side tool for parsing, editing, and converting PHP serialized data",
+				github: "https://github.com/almeidx/serialize",
+				title: "Serialize",
+				website: "https://serialize.almeidx.dev",
+			},
+			{
+				description: "A filterable Dead by Daylight reference site for killers, survivors, and perks",
+				github: "https://github.com/almeidx/fogdex",
+				title: "Fogdex",
+				website: "https://fogdex.almeidx.dev",
+			},
+		],
+		title: "Web Apps",
+	},
+	{
+		projects: [
+			{
+				description: "Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts",
+				github: "https://github.com/almeidx/uatu",
+				title: "Uatu",
+			},
+			{
+				description:
+					"Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes",
+				github: "https://github.com/almeidx/wpdiff",
+				title: "wpdiff",
+			},
+		],
+		title: "Command-Line Tools",
+	},
+	{
+		projects: [
+			{
+				description: "A lightweight, functional Discord bot framework built on @discordjs/core",
+				github: "https://github.com/almeidx/discore",
+				title: "Discore",
+			},
+			{
+				description: "Headless version/update detection for web apps, for refresh-to-update prompts",
+				github: "https://github.com/almeidx/version-check",
+				title: "Version Check",
+			},
+			{
+				description: "A Discord bot that automatically synchronizes bans between multiple servers",
+				github: "https://github.com/almeidx/discord-ban-sync",
+				title: "Discord Ban Sync",
+			},
+			{
+				description:
+					"Reproducible benchmarks for JavaScript image generation libraries across runtimes, scenarios, and output formats",
+				github: "https://github.com/almeidx/image-generation-benchmarks",
+				title: "Image Generation Benchmarks",
+				website: "https://almeidx.github.io/image-generation-benchmarks/",
+			},
+		],
+		title: "Libraries & More",
 	},
 ];
 
-const otherProjects = [
-	{
-		description: "A Discord bot that automatically synchronizes bans between multiple servers",
-		github: "https://github.com/almeidx/discord-ban-sync",
-		title: "Discord Ban Sync",
-		website: "https://github.com/almeidx/discord-ban-sync",
-	},
-	{
-		description: "A native GUI application for managing Node.js versions",
-		github: "https://github.com/almeidx/versi",
-		title: "Versi",
-		website: "https://github.com/almeidx/versi",
-	},
-	{
-		description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
-		github: "https://github.com/almeidx/diff",
-		title: "Diff",
-		website: "https://diff.almeidx.dev",
-	},
-	{
-		description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
-		github: "https://github.com/almeidx/repl",
-		title: "REPL",
-		website: "https://repl.almeidx.dev",
-	},
-	{
-		description: "A client-side tool for parsing, editing, and converting PHP serialized data",
-		github: "https://github.com/almeidx/serialize",
-		title: "Serialize",
-		website: "https://serialize.almeidx.dev",
-	},
-	{
-		description: "A Dead by Daylight killer reference sheet with specs",
-		github: "https://github.com/almeidx/fogdex",
-		title: "Fogdex",
-		website: "https://fogdex.almeidx.dev",
-	},
-];
+const linkClass = "text-muted-foreground hover:text-foreground";
 ---
 
 <BaseLayout>
-	<div class="space-y-10">
-		<section class="space-y-6">
-			<h2 class="font-medium text-xl">Featured</h2>
+	<div class="space-y-12">
+		{groups.map((group) => (
+			<section>
+				<h2 class="border-b pb-2 font-medium text-muted-foreground text-sm uppercase tracking-wider">{group.title}</h2>
 
-			<div class="space-y-8">
-				{featuredProjects.map((project) => (
-					<div class="space-y-3">
-						<h3 class="text-lg">{project.title}</h3>
+				<ul class="mt-5 space-y-5">
+					{group.projects.map((project) => (
+						<li>
+							<div class="flex flex-wrap items-baseline justify-between gap-x-4">
+								<h3 class="font-medium">{project.title}</h3>
 
-						<p class="max-w-prose text-foreground dark:text-gray-300">{project.description}</p>
+								<div class="space-x-3 text-sm">
+									{project.website && (
+										<ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>
+									)}
 
-						<div class="space-x-4 text-sm">
-							<ExternalLink class="text-black dark:text-foreground" href={project.website}>Visit Site</ExternalLink>
+									<ExternalLink class={linkClass} href={project.github}>GitHub</ExternalLink>
+								</div>
+							</div>
 
-							<ExternalLink class="text-black dark:text-foreground" href={project.github}>GitHub</ExternalLink>
-						</div>
-					</div>
-				))}
-			</div>
-		</section>
-
-		<section class="space-y-6">
-			<h2 class="font-medium text-xl">Other Projects</h2>
-
-			<div class="space-y-8">
-				{otherProjects.map((project) => (
-					<div class="space-y-3">
-						<h3 class="text-lg">{project.title}</h3>
-
-						<p class="max-w-prose text-foreground dark:text-gray-300">{project.description}</p>
-
-						<div class="space-x-4 text-sm">
-							<ExternalLink class="text-black dark:text-foreground" href={project.website}>Visit Site</ExternalLink>
-
-							<ExternalLink class="text-black dark:text-foreground" href={project.github}>GitHub</ExternalLink>
-						</div>
-					</div>
-				))}
-			</div>
-		</section>
+							<p class="mt-1 text-muted-foreground text-sm">{project.description}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
 	</div>
 </BaseLayout>
