@@ -5,7 +5,7 @@ import BaseLayout from "@/layouts/base-layout.astro";
 interface Project {
 	description: string;
 	github: string;
-	icon?: string;
+	icon: string;
 	title: string;
 	website?: string;
 }
@@ -42,7 +42,7 @@ const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A native GUI application for managing Node.js versions",
 				github: "https://github.com/almeidx/versi",
-				icon: "versi.png",
+				icon: "versi.svg",
 				title: "Versi",
 			},
 			{
@@ -71,21 +71,21 @@ const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
 				github: "https://github.com/almeidx/diff",
-				icon: "diff.png",
+				icon: "diff.svg",
 				title: "Diff",
 				website: "https://diff.almeidx.dev",
 			},
 			{
 				description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
 				github: "https://github.com/almeidx/repl",
-				icon: "repl.png",
+				icon: "repl.svg",
 				title: "REPL",
 				website: "https://repl.almeidx.dev",
 			},
 			{
 				description: "A client-side tool for parsing, editing, and converting PHP serialized data",
 				github: "https://github.com/almeidx/serialize",
-				icon: "serialize.png",
+				icon: "serialize.svg",
 				title: "Serialize",
 				website: "https://serialize.almeidx.dev",
 			},
@@ -104,12 +104,14 @@ const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts",
 				github: "https://github.com/almeidx/uatu",
+				icon: "uatu.svg",
 				title: "Uatu",
 			},
 			{
 				description:
 					"Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes",
 				github: "https://github.com/almeidx/wpdiff",
+				icon: "wpdiff.svg",
 				title: "wpdiff",
 			},
 		],
@@ -120,22 +122,26 @@ const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A lightweight, functional Discord bot framework built on @discordjs/core",
 				github: "https://github.com/almeidx/discore",
+				icon: "discore.svg",
 				title: "Discore",
 			},
 			{
 				description: "Headless version/update detection for web apps, for refresh-to-update prompts",
 				github: "https://github.com/almeidx/version-check",
+				icon: "version-check.svg",
 				title: "Version Check",
 			},
 			{
 				description: "A Discord bot that automatically synchronizes bans between multiple servers",
 				github: "https://github.com/almeidx/discord-ban-sync",
+				icon: "discord-ban-sync.svg",
 				title: "Discord Ban Sync",
 			},
 			{
 				description:
 					"Reproducible benchmarks for JavaScript image generation libraries across runtimes, scenarios, and output formats",
 				github: "https://github.com/almeidx/image-generation-benchmarks",
+				icon: "image-generation-benchmarks.svg",
 				title: "Image Generation Benchmarks",
 				website: "https://almeidx.github.io/image-generation-benchmarks/",
 			},
@@ -156,23 +162,14 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 				<ul class="mt-5 space-y-5">
 					{group.projects.map((project) => (
 						<li class="flex gap-3">
-							{project.icon ? (
-								<img
-									alt=""
-									class="mt-0.5 size-9 shrink-0 rounded-md object-contain"
-									height="36"
-									loading="lazy"
-									src={`/projects/${project.icon}`}
-									width="36"
-								/>
-							) : (
-								<div
-									aria-hidden="true"
-									class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted font-medium text-muted-foreground text-sm uppercase"
-								>
-									{project.title[0]}
-								</div>
-							)}
+							<img
+								alt=""
+								class="mt-0.5 size-9 shrink-0 rounded-md object-contain"
+								height="36"
+								loading="lazy"
+								src={`/projects/${project.icon}`}
+								width="36"
+							/>
 
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">

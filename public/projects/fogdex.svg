@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-	<rect width="64" height="64" rx="14" fill="#0a0a0f" />
-	<text font-family="system-ui, sans-serif" font-size="34" font-weight="bold" text-anchor="middle" x="32" y="44">
-		<tspan fill="#e0e0e8">F</tspan><tspan fill="#c41e3a">d</tspan>
-	</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f3d49"/>
+      <stop offset="1" stop-color="#141c24"/>
+    </linearGradient>
+    <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="0" y1="48" x2="0" y2="208">
+      <stop offset="0" stop-color="#ff6b81"/>
+      <stop offset="1" stop-color="#c41e3a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#plate)"/>
+  <path d="M80 78 V176 M112 70 V184 M144 74 V180 M176 80 V174" fill="none" stroke="#f3f6f8" stroke-width="16" stroke-linecap="round"/>
+  <path d="M52 162 L204 94" fill="none" stroke="#1d262e" stroke-width="32" stroke-linecap="round"/>
+  <path d="M52 162 L204 94" fill="none" stroke="url(#mark)" stroke-width="18" stroke-linecap="round"/>
 </svg>
