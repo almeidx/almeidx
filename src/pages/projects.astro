@@ -6,6 +6,7 @@ interface Project {
 	description: string;
 	github: string;
 	icon: string;
+	npm?: string;
 	title: string;
 	website?: string;
 }
@@ -24,6 +25,7 @@ const groups: { projects: Project[]; title: string }[] = [
 				description: "Contributor to the leading Discord bot library for JavaScript/TypeScript",
 				github: "https://github.com/discordjs/discord.js",
 				icon: "discord-js.png",
+				npm: "discord.js",
 				title: "Discord.js",
 				website: "https://discord.js.org",
 			},
@@ -31,6 +33,7 @@ const groups: { projects: Project[]; title: string }[] = [
 				description: "Maintainer of TypeScript definitions for the Discord API",
 				github: "https://github.com/discordjs/discord-api-types",
 				icon: "discord-api-types.png",
+				npm: "discord-api-types",
 				title: "Discord API Types",
 				website: "https://discord-api-types.dev",
 			},
@@ -123,12 +126,14 @@ const groups: { projects: Project[]; title: string }[] = [
 				description: "A lightweight, functional Discord bot framework built on @discordjs/core",
 				github: "https://github.com/almeidx/discore",
 				icon: "discore.svg",
+				npm: "@almeidx/discore",
 				title: "Discore",
 			},
 			{
 				description: "Headless version/update detection for web apps, for refresh-to-update prompts",
 				github: "https://github.com/almeidx/version-check",
 				icon: "version-check.svg",
+				npm: "@almeidx/version-check",
 				title: "Version Check",
 			},
 			{
@@ -178,6 +183,12 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 									<div class="space-x-3 text-sm">
 										{project.website && (
 											<ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>
+										)}
+
+										{project.npm && (
+											<ExternalLink class={linkClass} href={`https://npmx.dev/package/${project.npm}`}>
+												npm
+											</ExternalLink>
 										)}
 
 										<ExternalLink class={linkClass} href={project.github}>GitHub</ExternalLink>
