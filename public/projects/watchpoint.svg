@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f3d49"/>
+      <stop offset="1" stop-color="#141c24"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb43c"/>
+      <stop offset="1" stop-color="#ef7f0e"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#plate)"/>
+  <g fill="none" stroke="url(#mark)" stroke-width="18">
+    <path d="M165.09 68.64 A 70 70 0 0 0 90.91 68.64"/>
+    <path d="M187.36 165.09 A 70 70 0 0 0 187.36 90.91"/>
+    <path d="M90.91 187.36 A 70 70 0 0 0 165.09 187.36"/>
+    <path d="M68.64 90.91 A 70 70 0 0 0 68.64 165.09"/>
+  </g>
+  <g fill="#f3f6f8">
+    <rect x="122" y="70" width="12" height="24" rx="2"/>
+    <rect x="122" y="162" width="12" height="24" rx="2"/>
+    <rect x="70" y="122" width="24" height="12" rx="2"/>
+    <rect x="162" y="122" width="24" height="12" rx="2"/>
+  </g>
+  <path d="M128 108 L148 128 L128 148 L108 128 Z" fill="#f3f6f8"/>
+</svg>

@@ -2,24 +2,35 @@
 import ExternalLink from "@/components/external-link.astro";
 import BaseLayout from "@/layouts/base-layout.astro";
 
-const groups = [
+interface Project {
+	description: string;
+	github: string;
+	icon?: string;
+	title: string;
+	website?: string;
+}
+
+const groups: { projects: Project[]; title: string }[] = [
 	{
 		projects: [
 			{
 				description: "Owner and developer of the Discord leveling bot with no paywalls",
 				github: "https://github.com/almeidx/lurkr-website",
+				icon: "lurkr.png",
 				title: "Lurkr",
 				website: "https://lurkr.gg",
 			},
 			{
 				description: "Contributor to the leading Discord bot library for JavaScript/TypeScript",
 				github: "https://github.com/discordjs/discord.js",
+				icon: "discord-js.png",
 				title: "Discord.js",
 				website: "https://discord.js.org",
 			},
 			{
 				description: "Maintainer of TypeScript definitions for the Discord API",
 				github: "https://github.com/discordjs/discord-api-types",
+				icon: "discord-api-types.png",
 				title: "Discord API Types",
 				website: "https://discord-api-types.dev",
 			},
@@ -31,21 +42,25 @@ const groups = [
 			{
 				description: "A native GUI application for managing Node.js versions",
 				github: "https://github.com/almeidx/versi",
+				icon: "versi.png",
 				title: "Versi",
 			},
 			{
 				description: "A native screenshot and screen recording app for KDE Plasma, inspired by ShareX",
 				github: "https://github.com/almeidx/blink",
+				icon: "blink.svg",
 				title: "Blink",
 			},
 			{
 				description: "A native Linux task manager modelled on the Windows Task Manager",
 				github: "https://github.com/almeidx/watchpoint",
+				icon: "watchpoint.svg",
 				title: "Watchpoint",
 			},
 			{
 				description: "A desktop browser for S3-compatible object storage",
 				github: "https://github.com/almeidx/bucky",
+				icon: "bucky.svg",
 				title: "Bucky",
 			},
 		],
@@ -56,24 +71,28 @@ const groups = [
 			{
 				description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
 				github: "https://github.com/almeidx/diff",
+				icon: "diff.png",
 				title: "Diff",
 				website: "https://diff.almeidx.dev",
 			},
 			{
 				description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
 				github: "https://github.com/almeidx/repl",
+				icon: "repl.png",
 				title: "REPL",
 				website: "https://repl.almeidx.dev",
 			},
 			{
 				description: "A client-side tool for parsing, editing, and converting PHP serialized data",
 				github: "https://github.com/almeidx/serialize",
+				icon: "serialize.png",
 				title: "Serialize",
 				website: "https://serialize.almeidx.dev",
 			},
 			{
 				description: "A filterable Dead by Daylight reference site for killers, survivors, and perks",
 				github: "https://github.com/almeidx/fogdex",
+				icon: "fogdex.svg",
 				title: "Fogdex",
 				website: "https://fogdex.almeidx.dev",
 			},
@@ -136,20 +155,40 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 
 				<ul class="mt-5 space-y-5">
 					{group.projects.map((project) => (
-						<li>
-							<div class="flex flex-wrap items-baseline justify-between gap-x-4">
-								<h3 class="font-medium">{project.title}</h3>
-
-								<div class="space-x-3 text-sm">
-									{project.website && (
-										<ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>
-									)}
-
-									<ExternalLink class={linkClass} href={project.github}>GitHub</ExternalLink>
+						<li class="flex gap-3">
+							{project.icon ? (
+								<img
+									alt=""
+									class="mt-0.5 size-9 shrink-0 rounded-md object-contain"
+									height="36"
+									loading="lazy"
+									src={`/projects/${project.icon}`}
+									width="36"
+								/>
+							) : (
+								<div
+									aria-hidden="true"
+									class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted font-medium text-muted-foreground text-sm uppercase"
+								>
+									{project.title[0]}
 								</div>
-							</div>
+							)}
 
-							<p class="mt-1 text-muted-foreground text-sm">{project.description}</p>
+							<div class="min-w-0 flex-1">
+								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
+									<h3 class="font-medium">{project.title}</h3>
+
+									<div class="space-x-3 text-sm">
+										{project.website && (
+											<ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>
+										)}
+
+										<ExternalLink class={linkClass} href={project.github}>GitHub</ExternalLink>
+									</div>
+								</div>
+
+								<p class="mt-1 text-muted-foreground text-sm">{project.description}</p>
+							</div>
 						</li>
 					))}
 				</ul>

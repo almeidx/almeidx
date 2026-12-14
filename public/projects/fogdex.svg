@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<rect width="64" height="64" rx="14" fill="#0a0a0f" />
+	<text font-family="system-ui, sans-serif" font-size="34" font-weight="bold" text-anchor="middle" x="32" y="44">
+		<tspan fill="#e0e0e8">F</tspan><tspan fill="#c41e3a">d</tspan>
+	</text>
+</svg>
