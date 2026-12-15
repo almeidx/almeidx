@@ -64,15 +64,26 @@ const linkClass =
 
 								<p class="mt-1 text-muted-foreground text-sm">{project.description}</p>
 
-								{project.screenshot && (
+								{project.screenshots && (
 									<details class="mt-2 text-sm">
-										<summary class="w-fit cursor-pointer text-muted-foreground hover:text-foreground">Screenshot</summary>
+										<summary class="w-fit cursor-pointer text-muted-foreground hover:text-foreground">
+											{project.screenshots.length > 1 ? "Screenshots" : "Screenshot"}
+										</summary>
 
-										<Image
-											alt={`Screenshot of ${project.title}`}
-											class="mt-3 h-auto w-full rounded-md border"
-											src={project.screenshot}
-										/>
+										{project.screenshots.map((screenshot) => (
+											<>
+												<Image
+													alt={screenshot.alt}
+													class="mt-3 h-auto w-full rounded-md border dark:hidden"
+													src={screenshot.light}
+												/>
+												<Image
+													alt={screenshot.alt}
+													class="mt-3 hidden h-auto w-full rounded-md border dark:block"
+													src={screenshot.dark}
+												/>
+											</>
+										))}
 									</details>
 								)}
 							</div>

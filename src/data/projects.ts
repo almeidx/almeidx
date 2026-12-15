@@ -1,12 +1,30 @@
 import type { ImageMetadata } from "astro";
-import versiScreenshot from "@/assets/projects/versi.png";
+import blinkLibraryDark from "@/assets/projects/blink-library-dark.png";
+import blinkLibraryLight from "@/assets/projects/blink-library-light.png";
+import blinkRegionDark from "@/assets/projects/blink-region-dark.png";
+import blinkRegionLight from "@/assets/projects/blink-region-light.png";
+import buckyDark from "@/assets/projects/bucky-dark.png";
+import buckyLight from "@/assets/projects/bucky-light.png";
+import versiDark from "@/assets/projects/versi-dark.png";
+import versiLight from "@/assets/projects/versi-light.png";
+import watchpointAppsDark from "@/assets/projects/watchpoint-apps-dark.png";
+import watchpointAppsLight from "@/assets/projects/watchpoint-apps-light.png";
+import watchpointPerformanceDark from "@/assets/projects/watchpoint-performance-dark.png";
+import watchpointPerformanceLight from "@/assets/projects/watchpoint-performance-light.png";
+
+/** One view of an app, captured in each theme. */
+export interface Screenshot {
+	alt: string;
+	dark: ImageMetadata;
+	light: ImageMetadata;
+}
 
 export interface Project {
 	description: string;
 	icon: string;
 	npm?: string;
 	repo: string;
-	screenshot?: ImageMetadata;
+	screenshots?: Screenshot[];
 	title: string;
 	website?: string;
 }
@@ -46,25 +64,52 @@ export const groups: { projects: Project[]; title: string }[] = [
 				description: "A native GUI application for managing Node.js versions",
 				icon: "versi.svg",
 				repo: "almeidx/versi",
-				screenshot: versiScreenshot,
+				screenshots: [
+					{ alt: "Versi listing the installed Node.js versions by release line", dark: versiDark, light: versiLight },
+				],
 				title: "Versi",
 			},
 			{
 				description: "A native screenshot and screen recording app for KDE Plasma, inspired by ShareX",
 				icon: "blink.svg",
 				repo: "almeidx/blink",
+				screenshots: [
+					{
+						alt: "Blink's region capture: an area being selected over a desktop with drawings on it",
+						dark: blinkRegionDark,
+						light: blinkRegionLight,
+					},
+					{
+						alt: "Blink's library of saved screenshots and recordings, grouped by day",
+						dark: blinkLibraryDark,
+						light: blinkLibraryLight,
+					},
+				],
 				title: "Blink",
 			},
 			{
 				description: "A native Linux task manager modelled on the Windows Task Manager",
 				icon: "watchpoint.svg",
 				repo: "almeidx/watchpoint",
+				screenshots: [
+					{
+						alt: "Watchpoint's Apps tab, with the usage of each running app",
+						dark: watchpointAppsDark,
+						light: watchpointAppsLight,
+					},
+					{
+						alt: "Watchpoint's Performance tab, with the CPU history graph",
+						dark: watchpointPerformanceDark,
+						light: watchpointPerformanceLight,
+					},
+				],
 				title: "Watchpoint",
 			},
 			{
 				description: "A desktop browser for S3-compatible object storage",
 				icon: "bucky.svg",
 				repo: "almeidx/bucky",
+				screenshots: [{ alt: "Bucky showing the folders and files of a bucket", dark: buckyDark, light: buckyLight }],
 				title: "Bucky",
 			},
 		],
