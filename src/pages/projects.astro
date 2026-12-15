@@ -1,164 +1,29 @@
 ---
+import { Image } from "astro:assets";
 import ExternalLink from "@/components/external-link.astro";
+import { groups, type Project } from "@/data/projects";
 import BaseLayout from "@/layouts/base-layout.astro";
+import { packages, releases } from "@/lib/stats";
 
-interface Project {
-	description: string;
-	github: string;
-	icon: string;
-	npm?: string;
-	title: string;
-	website?: string;
+const compact = new Intl.NumberFormat("en", { maximumFractionDigits: 1, notation: "compact" });
+const monthFormat = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC", year: "numeric" });
+
+/** Latest version, plus weekly downloads for packages people actually install or the release month otherwise. */
+function describeVersion(project: Project) {
+	if (project.npm) {
+		const { downloads, version } = packages.get(project.npm)!;
+		return downloads >= 1000 ? `v${version} · ${compact.format(downloads)}/week` : `v${version}`;
+	}
+
+	const release = releases.get(project.repo);
+	return release && `v${release.version} · ${monthFormat.format(new Date(release.date))}`;
 }
 
-const groups: { projects: Project[]; title: string }[] = [
-	{
-		projects: [
-			{
-				description: "Owner and developer of the Discord leveling bot with no paywalls",
-				github: "https://github.com/almeidx/lurkr-website",
-				icon: "lurkr.png",
-				title: "Lurkr",
-				website: "https://lurkr.gg",
-			},
-			{
-				description: "Contributor to the leading Discord bot library for JavaScript/TypeScript",
-				github: "https://github.com/discordjs/discord.js",
-				icon: "discord-js.png",
-				npm: "discord.js",
-				title: "Discord.js",
-				website: "https://discord.js.org",
-			},
-			{
-				description: "Maintainer of TypeScript definitions for the Discord API",
-				github: "https://github.com/discordjs/discord-api-types",
-				icon: "discord-api-types.png",
-				npm: "discord-api-types",
-				title: "Discord API Types",
-				website: "https://discord-api-types.dev",
-			},
-		],
-		title: "Featured",
-	},
-	{
-		projects: [
-			{
-				description: "A native GUI application for managing Node.js versions",
-				github: "https://github.com/almeidx/versi",
-				icon: "versi.svg",
-				title: "Versi",
-			},
-			{
-				description: "A native screenshot and screen recording app for KDE Plasma, inspired by ShareX",
-				github: "https://github.com/almeidx/blink",
-				icon: "blink.svg",
-				title: "Blink",
-			},
-			{
-				description: "A native Linux task manager modelled on the Windows Task Manager",
-				github: "https://github.com/almeidx/watchpoint",
-				icon: "watchpoint.svg",
-				title: "Watchpoint",
-			},
-			{
-				description: "A desktop browser for S3-compatible object storage",
-				github: "https://github.com/almeidx/bucky",
-				icon: "bucky.svg",
-				title: "Bucky",
-			},
-		],
-		title: "Desktop Apps",
-	},
-	{
-		projects: [
-			{
-				description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
-				github: "https://github.com/almeidx/diff",
-				icon: "diff.svg",
-				title: "Diff",
-				website: "https://diff.almeidx.dev",
-			},
-			{
-				description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
-				github: "https://github.com/almeidx/repl",
-				icon: "repl.svg",
-				title: "REPL",
-				website: "https://repl.almeidx.dev",
-			},
-			{
-				description: "A client-side tool for parsing, editing, and converting PHP serialized data",
-				github: "https://github.com/almeidx/serialize",
-				icon: "serialize.svg",
-				title: "Serialize",
-				website: "https://serialize.almeidx.dev",
-			},
-			{
-				description: "A filterable Dead by Daylight reference site for killers, survivors, and perks",
-				github: "https://github.com/almeidx/fogdex",
-				icon: "fogdex.svg",
-				title: "Fogdex",
-				website: "https://fogdex.almeidx.dev",
-			},
-		],
-		title: "Web Apps",
-	},
-	{
-		projects: [
-			{
-				description: "Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts",
-				github: "https://github.com/almeidx/uatu",
-				icon: "uatu.svg",
-				title: "Uatu",
-			},
-			{
-				description:
-					"Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes",
-				github: "https://github.com/almeidx/wpdiff",
-				icon: "wpdiff.svg",
-				title: "wpdiff",
-			},
-		],
-		title: "Command-Line Tools",
-	},
-	{
-		projects: [
-			{
-				description: "A lightweight, functional Discord bot framework built on @discordjs/core",
-				github: "https://github.com/almeidx/discore",
-				icon: "discore.svg",
-				npm: "@almeidx/discore",
-				title: "Discore",
-			},
-			{
-				description: "Headless version/update detection for web apps, for refresh-to-update prompts",
-				github: "https://github.com/almeidx/version-check",
-				icon: "version-check.svg",
-				npm: "@almeidx/version-check",
-				title: "Version Check",
-			},
-			{
-				description: "A Discord bot that automatically synchronizes bans between multiple servers",
-				github: "https://github.com/almeidx/discord-ban-sync",
-				icon: "discord-ban-sync.svg",
-				title: "Discord Ban Sync",
-			},
-			{
-				description:
-					"Reproducible benchmarks for JavaScript image generation libraries across runtimes, scenarios, and output formats",
-				github: "https://github.com/almeidx/image-generation-benchmarks",
-				icon: "image-generation-benchmarks.svg",
-				title: "Image Generation Benchmarks",
-				website: "https://almeidx.github.io/image-generation-benchmarks/",
-			},
-		],
-		title: "Libraries & More",
-	},
-];
-
-const linkClass = "text-muted-foreground hover:text-foreground";
+const linkClass =
+	"text-muted-foreground decoration-muted-foreground/40 hover:text-foreground hover:decoration-accent";
 ---
 
-<BaseLayout>
+<BaseLayout description="Open source projects by Almeida: Discord tooling, native Linux apps, web utilities and command-line tools." title="Projects">
 	<div class="space-y-12">
 		{groups.map((group) => (
 			<section>
@@ -178,7 +43,11 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
-									<h3 class="font-medium">{project.title}</h3>
+									<div class="flex flex-wrap items-baseline gap-x-2.5">
+										<h3 class="font-medium">{project.title}</h3>
+
+										<span class="font-mono text-muted-foreground text-xs">{describeVersion(project)}</span>
+									</div>
 
 									<div class="space-x-3 text-sm">
 										{project.website && (
@@ -189,11 +58,23 @@ const linkClass = "text-muted-foreground hover:text-foreground";
 											<ExternalLink class={linkClass} href={`https://npmx.dev/package/${project.npm}`}>npm</ExternalLink>
 										)}
 
-										<ExternalLink class={linkClass} href={project.github}>GitHub</ExternalLink>
+										<ExternalLink class={linkClass} href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>
 									</div>
 								</div>
 
 								<p class="mt-1 text-muted-foreground text-sm">{project.description}</p>
+
+								{project.screenshot && (
+									<details class="mt-2 text-sm">
+										<summary class="w-fit cursor-pointer text-muted-foreground hover:text-foreground">Screenshot</summary>
+
+										<Image
+											alt={`Screenshot of ${project.title}`}
+											class="mt-3 h-auto w-full rounded-md border"
+											src={project.screenshot}
+										/>
+									</details>
+								)}
 							</div>
 						</li>
 					))}

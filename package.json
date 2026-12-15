@@ -15,7 +15,11 @@
 		"astro": "^7.4.13"
 	},
 	"devDependencies": {
+		"@almeidx/version-check": "^1.1.0",
+		"@almeidx/version-check-vite": "^1.1.0",
 		"@astrojs/check": "^0.9.12",
+		"@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
+		"@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26.6.11",
 		"oxfmt": "^0.80.0",

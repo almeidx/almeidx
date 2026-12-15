@@ -2,101 +2,57 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Neutrals are tinted with the navy of the avatar's background; the accent is its mask. */
 :root {
-	--background: hsl(0 0% 100%);
-	--foreground: hsl(240 10% 3.9%);
-	--card: hsl(0 0% 100%);
-	--card-foreground: hsl(240 10% 3.9%);
-	--popover: hsl(0 0% 100%);
-	--popover-foreground: hsl(240 10% 3.9%);
-	--primary: hsl(240 5.9% 10%);
-	--primary-foreground: hsl(0 0% 98%);
-	--secondary: hsl(240 4.8% 95.9%);
-	--secondary-foreground: hsl(240 5.9% 10%);
-	--muted: hsl(240 4.8% 95.9%);
-	--muted-foreground: hsl(240 3.8% 46.1%);
-	--accent: hsl(240 4.8% 95.9%);
-	--accent-foreground: hsl(240 5.9% 10%);
-	--destructive: hsl(0 84.2% 60.2%);
-	--destructive-foreground: hsl(0 0% 98%);
-	--border: hsl(240 5.9% 90%);
-	--input: hsl(240 5.9% 90%);
-	--ring: hsl(240 10% 3.9%);
+	--background: hsl(240 25% 99%);
+	--foreground: hsl(237 24% 11%);
+	--muted: hsl(237 22% 95%);
+	--muted-foreground: hsl(237 8% 42%);
+	--border: hsl(237 16% 89%);
+	--accent: hsl(342 68% 44%);
 }
 
 .dark {
-	--background: hsl(240 10% 3.9%);
-	--foreground: hsl(0 0% 98%);
-	--card: hsl(240 10% 3.9%);
-	--card-foreground: hsl(0 0% 98%);
-	--popover: hsl(240 10% 3.9%);
-	--popover-foreground: hsl(0 0% 98%);
-	--primary: hsl(0 0% 98%);
-	--primary-foreground: hsl(240 5.9% 10%);
-	--secondary: hsl(240 3.7% 15.9%);
-	--secondary-foreground: hsl(0 0% 98%);
-	--muted: hsl(240 3.7% 15.9%);
-	--muted-foreground: hsl(240 5% 64.9%);
-	--accent: hsl(240 3.7% 15.9%);
-	--accent-foreground: hsl(0 0% 98%);
-	--destructive: hsl(0 62.8% 30.6%);
-	--destructive-foreground: hsl(0 0% 98%);
-	--border: hsl(240 3.7% 15.9%);
-	--input: hsl(240 3.7% 15.9%);
-	--ring: hsl(240 4.9% 83.9%);
+	--background: hsl(237 24% 8%);
+	--foreground: hsl(237 20% 94%);
+	--muted: hsl(237 20% 15%);
+	--muted-foreground: hsl(237 12% 66%);
+	--border: hsl(237 18% 18%);
+	--accent: hsl(342 82% 67%);
 }
 
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--color-card: var(--card);
-	--color-card-foreground: var(--card-foreground);
-	--color-popover: var(--popover);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-primary: var(--primary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-secondary: var(--secondary);
-	--color-secondary-foreground: var(--secondary-foreground);
 	--color-muted: var(--muted);
 	--color-muted-foreground: var(--muted-foreground);
-	--color-accent: var(--accent);
-	--color-accent-foreground: var(--accent-foreground);
-	--color-destructive: var(--destructive);
-	--color-destructive-foreground: var(--destructive-foreground);
 	--color-border: var(--border);
-	--color-input: var(--input);
-	--color-ring: var(--ring);
+	--color-accent: var(--accent);
+	--font-sans: var(--font-atkinson-next);
+	--font-mono: var(--font-atkinson-mono);
 }
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border outline-accent/50;
 	}
+
+	html {
+		scrollbar-gutter: stable;
+	}
+
 	body {
 		@apply bg-background text-foreground;
+		text-rendering: optimizeLegibility;
 	}
-}
 
-a {
-	@apply underline;
-}
+	a {
+		@apply underline decoration-accent/50 decoration-1 underline-offset-4 transition-colors hover:decoration-accent;
+	}
 
-html {
-	scrollbar-gutter: stable;
-}
-
-body {
-	text-rendering: optimizeLegibility;
-}
-
-::selection {
-	color: #485a74;
-	background: #95a5ac40;
-}
-
-.dark ::selection {
-	color: white;
-	background: #485a74;
+	::selection {
+		background: color-mix(in srgb, var(--accent) 25%, transparent);
+	}
 }
 
 :root {

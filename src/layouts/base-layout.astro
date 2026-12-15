@@ -1,16 +1,43 @@
 ---
+import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
+import Footer from "@/components/footer.astro";
 import Navbar from "@/components/navbar.astro";
+import { normalizePath } from "@/lib/path";
 import "@/styles/globals.css";
+
+interface Props {
+	description?: string;
+	title?: string;
+}
+
+const {
+	description = "Software engineer in Portugal. Maintainer of discord-api-types, contributor to discord.js, and developer of Lurkr.",
+	title,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · Almeida` : "Almeida";
+const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site);
+const image = new URL("/icon.jpg", Astro.site);
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Computer Science graduate and open source contributor" />
-		<title>Almeida - Portfolio</title>
+		<meta name="description" content={description} />
+		<title>{pageTitle}</title>
+		<link rel="canonical" href={canonical} />
 		<link rel="icon" href="/icon.jpg" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Almeida" />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={image} />
+		<meta name="twitter:card" content="summary" />
+		<Font cssVariable="--font-atkinson-next" preload />
+		<Font cssVariable="--font-atkinson-mono" />
 		<ClientRouter />
 		<script is:inline>
 			(function () {
@@ -24,13 +51,15 @@ import "@/styles/globals.css";
 			})();
 		</script>
 	</head>
-	<body class="antialiased">
-		<div class="mx-auto flex h-full min-h-screen max-w-prose flex-col bg-background px-4 py-8 text-foreground">
+	<body class="font-sans antialiased">
+		<div class="mx-auto flex h-full min-h-screen max-w-prose flex-col bg-background px-4 py-4 text-foreground sm:py-8">
 			<Navbar />
 
-			<main transition:name="crossfade" transition:animate="none">
+			<main class="flex-1" transition:name="crossfade" transition:animate="none">
 				<slot />
 			</main>
+
+			<Footer />
 		</div>
 	</body>
 	<script>
