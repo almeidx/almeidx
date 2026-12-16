@@ -5,8 +5,8 @@ import { defineConfig, fontProviders } from "astro/config";
 
 const fonts = "./node_modules/@fontsource-variable";
 
-const commit =
-	process.env.WORKERS_CI_COMMIT_SHA ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+// Not WORKERS_CI_COMMIT_SHA: builds started by a deploy hook set it to the branch name.
+const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 
 export default defineConfig({
 	build: {
