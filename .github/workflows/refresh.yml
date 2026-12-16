@@ -1,0 +1,21 @@
+name: Refresh Site Data
+
+# The site is static: GitHub activity, versions and download counts are fetched while it builds,
+# so rebuilding on a schedule is what keeps them current.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    name: Trigger rebuild
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger the Cloudflare deploy hook
+        run: curl --fail-with-body --silent --show-error --request POST "$DEPLOY_HOOK_URL"
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
