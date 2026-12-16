@@ -9,7 +9,8 @@
 		"fmt": "oxlint --fix && oxfmt",
 		"lint": "oxlint && oxfmt --check",
 		"preview": "astro preview",
-		"preview:cf": "astro build && wrangler dev"
+		"preview:cf": "astro build && wrangler dev",
+		"test": "node --test \"src/**/*.test.ts\""
 	},
 	"dependencies": {
 		"astro": "^7.4.13"

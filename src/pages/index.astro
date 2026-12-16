@@ -1,30 +1,24 @@
 ---
 import ExternalLink from "@/components/external-link.astro";
-import { projects } from "@/data/projects";
 import BaseLayout from "@/layouts/base-layout.astro";
-import { packages, pullRequests, pullRequestsUrl, releases } from "@/lib/stats";
+import { activity, mergedPullRequestCount, packages, pullRequestsUrl } from "@/lib/stats";
 
 const compact = new Intl.NumberFormat("en", { maximumFractionDigits: 1, notation: "compact" });
 const dayFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", timeZone: "UTC" });
 
-const activity = [
-	...pullRequests.recent.map((pullRequest) => ({
-		date: pullRequest.mergedAt,
-		detail: pullRequest.title,
-		href: pullRequest.url,
-		label: `${pullRequest.repo}#${pullRequest.number}`,
-		verb: "merged",
-	})),
-	...projects.flatMap((project) => {
-		const release = releases.get(project.repo);
-
-		return release
-			? { date: release.date, detail: `v${release.version}`, href: release.url, label: project.title, verb: "released" }
-			: [];
-	}),
-]
-	.sort((a, b) => b.date.localeCompare(a.date))
-	.slice(0, 8);
+const days = activity.map((day) => ({
+	...day,
+	counts: [
+		{ count: day.commits.reduce((total, { count }) => total + count, 0), plural: "commits", singular: "commit" },
+		{ count: day.opened.length, plural: "pull requests", singular: "pull request" },
+		{ count: day.reviewed.length, plural: "reviews", singular: "review" },
+		{ count: day.privateCount, plural: "private", singular: "private" },
+	].filter(({ count }) => count > 0),
+	sections: [
+		{ label: "opened", pullRequests: day.opened },
+		{ label: "reviewed", pullRequests: day.reviewed },
+	].filter(({ pullRequests }) => pullRequests.length > 0),
+}));
 ---
 
 <BaseLayout>
@@ -35,7 +29,7 @@ const activity = [
 			TypeScript definitions for the Discord API, downloaded{" "}
 			{compact.format(packages.get("discord-api-types")!.downloads)} times a week. I contribute to <ExternalLink href="https://github.com/discordjs/discord.js">discord.js</ExternalLink
 			>, with{" "}
-			<ExternalLink href={pullRequestsUrl}>{pullRequests.total} pull requests</ExternalLink> merged across the organization,
+			<ExternalLink href={pullRequestsUrl}>{mergedPullRequestCount} pull requests</ExternalLink> merged across the organization,
 			and I run <ExternalLink href="https://lurkr.gg">Lurkr</ExternalLink>, a Discord leveling bot with no paywalls.
 		</p>
 
@@ -55,20 +49,76 @@ const activity = [
 	<section class="mt-12">
 		<h2 class="border-b pb-2 font-medium text-muted-foreground text-sm uppercase tracking-wider">Lately</h2>
 
-		<ol class="mt-5 space-y-2.5 text-sm">
+		<ol class="mt-3 text-sm">
 			{
-				activity.map((entry) => (
-					<li class="flex gap-4">
-						<time class="w-12 shrink-0 pt-0.5 font-mono text-muted-foreground text-xs" datetime={entry.date}>
-							{dayFormat.format(new Date(entry.date))}
-						</time>
+				days.map((day) => (
+					<li>
+						<details class="group">
+							<summary class="flex cursor-pointer list-none items-baseline gap-4 py-1.5 [&::-webkit-details-marker]:hidden">
+								<time class="w-12 shrink-0 font-mono text-muted-foreground text-xs" datetime={day.date}>
+									{dayFormat.format(new Date(day.date))}
+								</time>
 
-						<p class="min-w-0 text-muted-foreground">
-							{entry.verb} <ExternalLink class="text-foreground" href={entry.href}>{entry.label}</ExternalLink>{" "}
-							{entry.detail
-								.split("`")
-								.map((part, index) => (index % 2 ? <code class="font-mono text-[0.9em]">{part}</code> : part))}
-						</p>
+								<span class="min-w-0 flex-1 text-muted-foreground">
+									{day.counts.map(({ count, plural, singular }, index) => (
+										<>
+											{index > 0 && " · "}
+											<span class="whitespace-nowrap">
+												<span class="text-foreground">{count}</span> {count === 1 ? singular : plural}
+											</span>
+										</>
+									))}
+								</span>
+
+								<svg
+									aria-hidden="true"
+									class="size-3.5 shrink-0 self-center text-muted-foreground transition-transform group-open:rotate-90 group-hover:text-foreground"
+									fill="none"
+									stroke="currentColor"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									viewBox="0 0 24 24"
+								>
+									<path d="m9 6 6 6-6 6" />
+								</svg>
+							</summary>
+
+							<div class="mt-1 mb-4 space-y-3 border-l pl-4 text-muted-foreground sm:ml-16">
+								{day.commits.length > 0 && (
+									<div>
+										<p class="font-mono text-xs">commits</p>
+
+										<p class="mt-1">{day.commits.map(({ count, repo }) => `${repo} ${count}`).join(", ")}</p>
+									</div>
+								)}
+
+								{day.sections.map((section) => (
+									<div>
+										<p class="font-mono text-xs">{section.label}</p>
+
+										<ul class="mt-1 space-y-1">
+											{section.pullRequests.map((pullRequest) => (
+												<li>
+													<ExternalLink class="text-foreground" href={pullRequest.url}>
+														{pullRequest.repo}#{pullRequest.number}
+													</ExternalLink>{" "}
+													{pullRequest.title
+														.split("`")
+														.map((part, index) =>
+															index % 2 ? <code class="font-mono text-[0.9em]">{part}</code> : part,
+														)}
+												</li>
+											))}
+										</ul>
+									</div>
+								))}
+
+								<p>
+									<ExternalLink href={day.url}>This day on GitHub</ExternalLink>
+								</p>
+							</div>
+						</details>
 					</li>
 				))
 			}

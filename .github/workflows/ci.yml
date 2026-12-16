@@ -25,3 +25,6 @@ jobs:
 
       - name: Build type check
         run: pnpm build:typecheck
+
+      - name: Test
+        run: pnpm test
