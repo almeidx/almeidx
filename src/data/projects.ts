@@ -112,6 +112,12 @@ export const groups: { projects: Project[]; title: string }[] = [
 				screenshots: [{ alt: "Bucky showing the folders and files of a bucket", dark: buckyDark, light: buckyLight }],
 				title: "Bucky",
 			},
+			{
+				description: "A native NextDNS switch for the KDE Plasma system tray",
+				icon: "nextray.svg",
+				repo: "almeidx/nextray",
+				title: "Nextray",
+			},
 		],
 		title: "Desktop Apps",
 	},

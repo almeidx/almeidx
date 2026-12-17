@@ -19,6 +19,7 @@ Hi 👋, I'm a Software Engineer based in <img width="20" align="center" src="ht
 - 📸 **[blink](https://github.com/almeidx/blink)** - A native screenshot and screen recording app for KDE Plasma, inspired by ShareX
 - 📊 **[watchpoint](https://github.com/almeidx/watchpoint)** - A native Linux task manager modelled on the Windows Task Manager
 - 🪣 **[bucky](https://github.com/almeidx/bucky)** - A desktop browser for S3-compatible object storage
+- 🛡️ **[nextray](https://github.com/almeidx/nextray)** - A native NextDNS switch for the KDE Plasma system tray
 - 👁️ **[uatu](https://github.com/almeidx/uatu)** - Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts
 - 🩹 **[wpdiff](https://github.com/almeidx/wpdiff)** - Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes
 - 🧱 **[discore](https://github.com/almeidx/discore)** - A lightweight, functional Discord bot framework built on @discordjs/core
