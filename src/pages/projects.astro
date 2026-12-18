@@ -19,11 +19,13 @@ function describeVersion(project: Project) {
 	return release && `v${release.version} · ${monthFormat.format(new Date(release.date))}`;
 }
 
-const linkClass =
-	"text-muted-foreground decoration-muted-foreground/40 hover:text-foreground hover:decoration-accent";
+const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:text-foreground hover:decoration-accent";
 ---
 
-<BaseLayout description="Open source projects by Almeida: Discord tooling, native Linux apps, web utilities and command-line tools." title="Projects">
+<BaseLayout
+	description="Open source projects by Almeida: Discord tooling, native Linux apps, web utilities and command-line tools."
+	title="Projects"
+>
 	<div class="space-y-12">
 		{groups.map((group) => (
 			<section>
@@ -50,12 +52,13 @@ const linkClass =
 									</div>
 
 									<div class="space-x-3 text-sm">
-										{project.website && (
-											<ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>
-										)}
+										{project.website && <ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>}
 
 										{project.npm && (
-											<ExternalLink class={linkClass} href={`https://npmx.dev/package/${project.npm}`}>npm</ExternalLink>
+											<ExternalLink
+												class={linkClass}
+												href={`https://npmx.dev/package/${project.npm}`}
+											>npm</ExternalLink>
 										)}
 
 										<ExternalLink class={linkClass} href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>

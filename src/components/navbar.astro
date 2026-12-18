@@ -28,20 +28,18 @@ const links = [
 	</div>
 
 	<nav class="flex gap-3">
-		{
-			links.map((link) => (
-				<a
-					aria-current={link.active ? "page" : undefined}
-					class:list={[
-						link.active
-							? "text-foreground decoration-accent"
-							: "text-muted-foreground no-underline hover:text-foreground",
-					]}
-					href={link.href}
-				>
-					{link.label}
-				</a>
-			))
-		}
+		{links.map((link) => (
+			<a
+				aria-current={link.active ? "page" : undefined}
+				class:list={[
+					link.active
+						? "text-foreground decoration-accent"
+						: "text-muted-foreground no-underline hover:text-foreground",
+				]}
+				href={link.href}
+			>
+				{link.label}
+			</a>
+		))}
 	</nav>
 </header>
