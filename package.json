@@ -13,7 +13,7 @@
 		"test": "node --test \"src/**/*.test.ts\""
 	},
 	"dependencies": {
-		"astro": "^7.4.13"
+		"astro": "^7.5.2"
 	},
 	"devDependencies": {
 		"@almeidx/version-check": "^1.1.0",
@@ -22,13 +22,13 @@
 		"@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
 		"@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
 		"@tailwindcss/vite": "^4.3.5",
-		"@types/node": "^26.6.11",
-		"oxfmt": "^0.80.0",
-		"oxlint": "^1.95.0",
+		"@types/node": "^26.6.12",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0",
 		"oxlint-tsgolint": "^7.0.2009",
 		"tailwindcss": "^4.3.5",
 		"typescript": "~6.0.3",
-		"wrangler": "^4.168.0"
+		"wrangler": "^4.175.0"
 	},
-	"packageManager": "pnpm@12.23.0"
+	"packageManager": "pnpm@12.30.1"
 }
