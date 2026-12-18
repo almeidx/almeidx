@@ -9,10 +9,9 @@ import ExternalLink from "@/components/external-link.astro";
 	transition:name="footer"
 >
 	<p>
-		built from <ExternalLink href={`https://github.com/almeidx/almeidx/commit/${buildId}`}
-			>{buildId.slice(0, 7)}</ExternalLink
-		>
-		{" "}· <ExternalLink href="https://almeidx.dev/the-demon">avatar source</ExternalLink>
+		built from{" "}
+		<ExternalLink href={`https://github.com/almeidx/almeidx/commit/${buildId}`}>{buildId.slice(0, 7)}</ExternalLink> ·{" "}
+		<ExternalLink href="https://almeidx.dev/the-demon">avatar source</ExternalLink>
 	</p>
 
 	<button
