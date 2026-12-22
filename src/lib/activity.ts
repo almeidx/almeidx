@@ -1,4 +1,5 @@
-export interface PullRequest {
+/** An issue or a pull request. */
+export interface Subject {
 	number: number;
 	repo: string;
 	title: string;
@@ -9,10 +10,11 @@ export interface PullRequest {
 export interface Day {
 	commits: { count: number; repo: string }[];
 	date: string;
-	opened: PullRequest[];
+	issues: Subject[];
+	opened: Subject[];
 	/** Contributions to private repositories. Only ever this number: nothing here says where or what they were. */
 	privateCount: number;
-	reviewed: PullRequest[];
+	reviewed: Subject[];
 	/** The GitHub profile, narrowed to this day. */
 	url: string;
 }
@@ -27,18 +29,19 @@ export interface CommitContributions {
 	repository: Repository;
 }
 
-export interface PullRequestContribution {
+export interface SubjectContribution {
 	occurredAt: string;
-	pullRequest: { number: number; repository: Repository; title: string; url: string };
+	subject: { number: number; repository: Repository; title: string; url: string };
 }
 
 /** Contributions as GitHub's API returns them, which may describe private repositories the token can read. */
 export interface Contributions {
 	commits: CommitContributions[];
-	opened: PullRequestContribution[];
+	issues: SubjectContribution[];
+	opened: SubjectContribution[];
 	/** Per-day counts of the contributions GitHub withholds from the token, keyed by date. */
 	restricted: Map<string, number>;
-	reviewed: PullRequestContribution[];
+	reviewed: SubjectContribution[];
 }
 
 /**
@@ -49,7 +52,7 @@ export interface Contributions {
  */
 export function buildDays(
 	user: string,
-	{ commits, opened, restricted, reviewed }: Contributions,
+	{ commits, issues, opened, restricted, reviewed }: Contributions,
 	limit: number,
 ): Day[] {
 	const days = new Map<string, Day>();
@@ -63,6 +66,7 @@ export function buildDays(
 			day = {
 				commits: [],
 				date,
+				issues: [],
 				opened: [],
 				privateCount: 0,
 				reviewed: [],
@@ -93,24 +97,25 @@ export function buildDays(
 	}
 
 	for (const [key, contributions] of [
+		["issues", issues],
 		["opened", opened],
 		["reviewed", reviewed],
 	] as const) {
-		for (const { occurredAt, pullRequest } of contributions) {
+		for (const { occurredAt, subject } of contributions) {
 			const day = dayOf(occurredAt);
 
-			if (pullRequest.repository.isPrivate) {
+			if (subject.repository.isPrivate) {
 				day.privateCount += 1;
 				continue;
 			}
 
 			// Several reviews of one pull request on the same day count once.
-			if (!day[key].some((entry) => entry.url === pullRequest.url)) {
+			if (!day[key].some((entry) => entry.url === subject.url)) {
 				day[key].push({
-					number: pullRequest.number,
-					repo: pullRequest.repository.name,
-					title: pullRequest.title,
-					url: pullRequest.url,
+					number: subject.number,
+					repo: subject.repository.name,
+					title: subject.title,
+					url: subject.url,
 				});
 			}
 		}

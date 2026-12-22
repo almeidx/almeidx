@@ -1,5 +1,5 @@
 import { projects } from "@/data/projects";
-import { buildDays, type CommitContributions, type Day, type PullRequestContribution } from "@/lib/activity";
+import { buildDays, type CommitContributions, type Day, type SubjectContribution } from "@/lib/activity";
 
 export interface Package {
 	downloads: number;
@@ -115,16 +115,17 @@ async function fetchCommitContributions(from: string) {
 	return data.user.contributionsCollection.commitContributionsByRepository;
 }
 
-async function fetchPullRequestContributions(
-	connection: "pullRequestContributions" | "pullRequestReviewContributions",
+async function fetchSubjectContributions(
+	connection: "issueContributions" | "pullRequestContributions" | "pullRequestReviewContributions",
 	from: string,
-): Promise<PullRequestContribution[]> {
+): Promise<SubjectContribution[]> {
 	interface Page {
-		nodes: PullRequestContribution[];
+		nodes: SubjectContribution[];
 		pageInfo: { endCursor: string | null; hasNextPage: boolean };
 	}
 
-	const contributions: PullRequestContribution[] = [];
+	const field = connection === "issueContributions" ? "issue" : "pullRequest";
+	const contributions: SubjectContribution[] = [];
 	let cursor: string | null = null;
 
 	do {
@@ -136,7 +137,7 @@ async function fetchPullRequestContributions(
 							pageInfo { endCursor hasNextPage }
 							nodes {
 								occurredAt
-								pullRequest { number title url repository { isPrivate name } }
+								subject: ${field} { number title url repository { isPrivate name } }
 							}
 						}
 					}
@@ -180,14 +181,15 @@ async function fetchActivity(): Promise<Day[]> {
 	);
 	const from = `${dates.at(-1)}T00:00:00Z`;
 
-	const [commits, opened, reviewed, restricted] = await Promise.all([
+	const [commits, issues, opened, reviewed, restricted] = await Promise.all([
 		fetchCommitContributions(from),
-		fetchPullRequestContributions("pullRequestContributions", from),
-		fetchPullRequestContributions("pullRequestReviewContributions", from),
+		fetchSubjectContributions("issueContributions", from),
+		fetchSubjectContributions("pullRequestContributions", from),
+		fetchSubjectContributions("pullRequestReviewContributions", from),
 		fetchRestrictedCounts(dates),
 	]);
 
-	return buildDays(GITHUB_USER, { commits, opened, restricted, reviewed }, ACTIVITY_DAYS);
+	return buildDays(GITHUB_USER, { commits, issues, opened, restricted, reviewed }, ACTIVITY_DAYS);
 }
 
 async function collect<T>(keys: string[], load: (key: string) => Promise<T | undefined>): Promise<Map<string, T>> {

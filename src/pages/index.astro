@@ -8,16 +8,17 @@ const dayFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short"
 
 const days = activity.map((day) => ({
 	...day,
-	counts: [
-		{ count: day.commits.reduce((total, { count }) => total + count, 0), plural: "commits", singular: "commit" },
-		{ count: day.opened.length, plural: "pull requests", singular: "pull request" },
-		{ count: day.reviewed.length, plural: "reviews", singular: "review" },
-		{ count: day.privateCount, plural: "private", singular: "private" },
-	].filter(({ count }) => count > 0),
 	sections: [
-		{ label: "opened", pullRequests: day.opened },
-		{ label: "reviewed", pullRequests: day.reviewed },
-	].filter(({ pullRequests }) => pullRequests.length > 0),
+		{ label: "issues opened", subjects: day.issues },
+		{ label: "pull requests opened", subjects: day.opened },
+		{ label: "pull requests reviewed", subjects: day.reviewed },
+	].filter(({ subjects }) => subjects.length > 0),
+	total:
+		day.commits.reduce((total, { count }) => total + count, 0) +
+		day.issues.length +
+		day.opened.length +
+		day.reviewed.length +
+		day.privateCount,
 }));
 ---
 
@@ -60,14 +61,7 @@ const days = activity.map((day) => ({
 							</time>
 
 							<span class="min-w-0 flex-1 text-muted-foreground">
-								{day.counts.map(({ count, plural, singular }, index) => (
-									<>
-										{index > 0 && " · "}
-										<span class="whitespace-nowrap">
-											<span class="text-foreground">{count}</span> {count === 1 ? singular : plural}
-										</span>
-									</>
-								))}
+								<span class="text-foreground">{day.total}</span> {day.total === 1 ? "contribution" : "contributions"}
 							</span>
 
 							<svg
@@ -98,12 +92,12 @@ const days = activity.map((day) => ({
 									<p class="font-mono text-xs">{section.label}</p>
 
 									<ul class="mt-1 space-y-1">
-										{section.pullRequests.map((pullRequest) => (
+										{section.subjects.map((subject) => (
 											<li>
-												<ExternalLink class="text-foreground" href={pullRequest.url}>
-													{pullRequest.repo}#{pullRequest.number}
+												<ExternalLink class="text-foreground" href={subject.url}>
+													{subject.repo}#{subject.number}
 												</ExternalLink>{" "}
-												{pullRequest.title
+												{subject.title
 													.split("`")
 													.map((part, index) =>
 														index % 2 ? <code class="font-mono text-[0.9em]">{part}</code> : part,
@@ -113,6 +107,8 @@ const days = activity.map((day) => ({
 									</ul>
 								</div>
 							))}
+
+							{day.privateCount > 0 && <p>{day.privateCount} in private repositories</p>}
 
 							<p>
 								<ExternalLink href={day.url}>This day on GitHub</ExternalLink>
