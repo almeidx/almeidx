@@ -1,0 +1,918 @@
+---
+import Install from "@/components/install.astro";
+import ReleaseLine from "@/components/release-line.astro";
+import Screenshot from "@/components/screenshot.astro";
+import { projects } from "@/data/projects";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const [region, library] = projects.find((project) => project.page === "/blink")!.screenshots!;
+
+// The six colours and the tool keys are the app's own.
+const colors = ["#ed1c24", "#fdbc4b", "#11d116", "#1d99f3", "#fcfcfc", "#232629"];
+
+const tools = [
+	{ icon: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4", key: "S", label: "Select the area to capture", tool: "select" },
+	{ icon: "M4 5h16v14H4z", key: "R", label: "Draw rectangles", tool: "rectangle" },
+	{ icon: "M4 20 20 4M11 4h9v9", key: "A", label: "Draw arrows", tool: "arrow" },
+	{ icon: "M3 15c4-10 6-8 8-2s5 6 10-4", key: "F", label: "Draw freehand", tool: "freehand" },
+	{ icon: "M12 3a9 9 0 1 0 .01 0M10.5 9.5 12.5 8v8", key: "N", label: "Add numbered steps", tool: "step" },
+];
+
+const shortcuts = [
+	{ action: "Capture a region", keys: ["Print"] },
+	{ action: "Capture the full screen", keys: ["Shift", "Print"] },
+	{ action: "Capture the active window", keys: ["Meta", "Print"] },
+	{ action: "Start or stop recording", keys: ["Meta", "Shift", "R"] },
+];
+---
+
+<LandingLayout
+	description="A native screenshot and screen recorder for KDE Plasma. Freeze the screen, draw on it, drag a box, paste it anywhere."
+	page="/blink"
+	title="Blink: screenshots and recordings for KDE Plasma"
+>
+	<section class="stage relative select-none overflow-hidden">
+		<h1 class="sr-only">Press Print. The screen holds still.</h1>
+
+		<canvas
+			aria-label="A drawn desktop to try Blink on. Drag to capture an area, or click a window."
+			class="block size-full"
+			id="stage"
+			tabindex="0"
+		></canvas>
+
+		<div aria-label="Capture tools" class="toolbar" role="toolbar">
+			{tools.map(({ icon, key, label, tool }) => (
+				<button
+					aria-label={`${label} (${key})`}
+					aria-pressed={tool === "select"}
+					data-tool={tool}
+					title={`${label} (${key})`}
+					type="button"
+				>
+					<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+						<path d={icon} />
+					</svg>
+				</button>
+			))}
+
+			<button
+				aria-label="Undo the last drawing (Ctrl+Z)"
+				id="undo"
+				title="Undo the last drawing (Ctrl+Z)"
+				type="button"
+			>
+				<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+					<path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3" />
+				</svg>
+			</button>
+
+			{colors.map((color, index) => (
+				<button
+					aria-label={`Colour ${index + 1}`}
+					aria-pressed={index === 0}
+					class="swatch"
+					data-color={color}
+					style={`--swatch: ${color}`}
+					title={`Colour ${index + 1} (${index + 1})`}
+					type="button"
+				></button>
+			))}
+		</div>
+
+		<div aria-hidden="true" class="lid lid-top"></div>
+		<div aria-hidden="true" class="lid lid-bottom"></div>
+	</section>
+
+	<section aria-labelledby="library-title" class="border-b bg-muted">
+		<div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+				<h2 class="font-semibold" id="library-title">
+					Your captures
+				</h2>
+				<p class="text-muted-foreground text-sm">Real PNGs, made in this tab and gone when you close it.</p>
+			</div>
+
+			<ol aria-live="polite" class="mt-4 flex min-h-44 gap-4 overflow-x-auto pb-2" id="library">
+				<li class="self-center text-muted-foreground" id="library-empty">
+					Nothing yet. Drag a box on the desktop above, or click one of its windows.
+				</li>
+			</ol>
+		</div>
+	</section>
+
+	<div class="mx-auto max-w-6xl space-y-28 px-4 py-20 sm:px-6">
+		<section class="grid items-end gap-10 lg:grid-cols-[3fr_2fr]">
+			<p class="font-light text-3xl leading-snug sm:text-4xl">
+				Blink is a screenshot and screen recording tool for KDE Plasma, inspired by ShareX. It freezes your screens, so
+				the menu, tooltip or toast you wanted is still there while you mark it up.
+			</p>
+
+			<div class="space-y-5">
+				<a
+					class="inline-block rounded-full bg-foreground px-6 py-3 font-semibold text-background no-underline"
+					href="#install"
+				>
+					Install Blink
+				</a>
+				<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/blink" />
+			</div>
+		</section>
+
+		<section>
+			<h2 class="font-bold text-3xl">Four shortcuts, and you can change them</h2>
+
+			<ul class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+				{shortcuts.map(({ action, keys }) => (
+					<li class="flex flex-wrap items-center gap-4">
+						<span class="flex gap-2">
+							{keys.map((key) => (
+								<kbd class="keycap">{key}</kbd>
+							))}
+						</span>
+						{action}
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section>
+			<h2 class="max-w-2xl font-bold text-3xl">Every capture is copied. It can be filed and uploaded too.</h2>
+			<p class="mt-4 max-w-2xl text-lg text-muted-foreground">
+				Blink uploads to any S3-compatible storage and puts the link on your clipboard. You choose the path. Edit this
+				one:
+			</p>
+
+			<div class="mt-8 rounded-xl border bg-muted p-5 sm:p-8">
+				<label class="block text-sm" for="pattern">
+					Upload path
+				</label>
+				<input
+					autocapitalize="off"
+					autocomplete="off"
+					class="mt-2 w-full rounded-md border bg-background px-3 py-2.5 font-mono"
+					id="pattern"
+					spellcheck="false"
+					value="{year}/{month-name}/{random:8}.{extension}"
+				/>
+				<div class="mt-3 flex flex-wrap gap-2 font-mono text-xs" id="placeholders">
+					{["filename", "weekday", "unix", "uuid", "width", "random-hex:6"].map((name) => (
+						<button
+							class="cursor-pointer rounded border bg-background px-2 py-1 hover:border-accent"
+							data-placeholder={`{${name}}`}
+							type="button"
+						>{`{${name}}`}</button>
+					))}
+				</div>
+				<output class="mt-6 block break-all font-mono text-lg sm:text-2xl" for="pattern" id="pattern-output"></output>
+			</div>
+		</section>
+
+		<section class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center">
+			<div>
+				<h2 class="font-bold text-3xl">When a picture isn't enough</h2>
+				<p class="mt-4 text-lg text-muted-foreground">
+					Record a region or a window to MP4, with system audio and your microphone. Your GPU does the encoding where it
+					can. Everything you save lands in a library, by day, month or year.
+				</p>
+			</div>
+			<Screenshot
+				class="rounded-lg"
+				screenshot={library!}
+				sizes="(min-width: 1024px) 640px, 100vw"
+				widths={[640, 1280, 2000]}
+			/>
+		</section>
+
+		<figure>
+			<Screenshot
+				class="rounded-lg"
+				screenshot={region!}
+				sizes="(min-width: 1152px) 1104px, 100vw"
+				widths={[640, 1104, 1920]}
+			/>
+			<figcaption class="mt-3 text-muted-foreground text-sm">The real thing, on a real Plasma desktop.</figcaption>
+		</figure>
+
+		<section class="scroll-mt-8" id="install">
+			<h2 class="mb-6 font-bold text-3xl">Install Blink</h2>
+			<Install deb="Ubuntu 26.04" name="blink-capture" rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled">
+				<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
+			</Install>
+		</section>
+	</div>
+</LandingLayout>
+
+<style is:global>
+	body.landing {
+		--background: light-dark(#fbf8fd, #15101f);
+		--foreground: light-dark(#21162f, #f4eefa);
+		--muted: light-dark(#f1eaf6, #1f182c);
+		--muted-foreground: light-dark(#665873, #ab9fbb);
+		--border: light-dark(#ded2e6, #352a47);
+		--accent: light-dark(#1477c9, #4fd8ff);
+	}
+
+	.stage {
+		height: min(46rem, calc(100svh - 11rem));
+		min-height: 26rem;
+		background: #2a1a48;
+	}
+
+	#stage {
+		cursor: crosshair;
+		touch-action: none;
+	}
+
+	#stage:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: -3px;
+	}
+
+	.toolbar {
+		position: absolute;
+		inset: 1rem auto auto 50%;
+		display: flex;
+		translate: -50% 0;
+		background: rgb(0 0 0 / 75%);
+		padding: 3px;
+		color: white;
+	}
+
+	.toolbar button {
+		display: grid;
+		width: 32px;
+		height: 32px;
+		place-items: center;
+		cursor: pointer;
+	}
+
+	.toolbar svg {
+		width: 18px;
+	}
+
+	.toolbar button:hover {
+		background: rgb(255 255 255 / 15%);
+	}
+
+	.toolbar [aria-pressed="true"] {
+		background: #3daee9;
+	}
+
+	.toolbar .swatch::before {
+		width: 20px;
+		height: 20px;
+		border: 1px solid rgb(255 255 255 / 43%);
+		background: var(--swatch);
+		content: "";
+	}
+
+	.lid {
+		position: absolute;
+		inset-inline: -10%;
+		height: 62%;
+		background: #0d0815;
+		pointer-events: none;
+	}
+
+	.lid-top {
+		top: 0;
+		border-radius: 0 0 50% 50% / 0 0 24% 24%;
+		translate: 0 -101%;
+	}
+
+	.lid-bottom {
+		bottom: 0;
+		border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+		translate: 0 101%;
+	}
+
+	.keycap {
+		min-width: 3rem;
+		border: 1px solid var(--border);
+		border-bottom-width: 5px;
+		border-radius: 0.6rem;
+		background: var(--muted);
+		padding: 0.6rem 0.9rem;
+		font-family: var(--font-mono);
+		text-align: center;
+	}
+
+	.capture {
+		flex: none;
+		width: 13rem;
+		font-size: 0.8rem;
+	}
+
+	.capture img {
+		width: 100%;
+		height: 6.5rem;
+		border-radius: 0.375rem;
+		background: color-mix(in srgb, var(--foreground) 8%, transparent);
+		object-fit: contain;
+	}
+
+	.capture button,
+	.capture a {
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.pattern-error {
+		color: light-dark(#b3192b, #ff8a98);
+	}
+
+	@media (width < 40rem) {
+		.toolbar button {
+			width: 27px;
+		}
+	}
+</style>
+
+<script>
+	interface Point {
+		x: number;
+		y: number;
+	}
+
+	interface Box extends Point {
+		height: number;
+		width: number;
+	}
+
+	type Tool = "arrow" | "freehand" | "rectangle" | "select" | "step";
+
+	interface Mark {
+		color: string;
+		points: Point[];
+		tool: Exclude<Tool, "select">;
+	}
+
+	const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
+	const context = canvas.getContext("2d")!;
+	const scene = document.createElement("canvas");
+	const library = document.querySelector<HTMLOListElement>("#library")!;
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+	const DRAG_THRESHOLD = 3;
+	const MAGNIFIER_CELLS = 15;
+	const MAX_CAPTURES = 8;
+	const HIGHLIGHT = "#3daee9";
+
+	/** Device pixels per CSS pixel; the canvas and every position here are in device pixels, as in the app. */
+	let scale = 1;
+	let windows: Box[] = [];
+	let marks: Mark[] = [];
+	let tool: Tool = "select";
+	let color = "#ed1c24";
+	let pointer: Point | null = null;
+	let dragStart: Point | null = null;
+	let drawing: Mark | null = null;
+	/** Shown until the first interaction, so the stage explains itself. */
+	let hint: Box | null = null;
+	let frame = 0;
+
+	const isDark = () => document.documentElement.classList.contains("dark");
+	const contains = (box: Box, { x, y }: Point) =>
+		x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height;
+
+	function boxBetween(a: Point, b: Point): Box {
+		return { height: Math.abs(a.y - b.y), width: Math.abs(a.x - b.x), x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) };
+	}
+
+	function drawScene() {
+		const { height, width } = scene;
+		const c = scene.getContext("2d")!;
+		const dark = isDark();
+		const u = scale;
+
+		const sky = c.createLinearGradient(0, 0, width * 0.4, height);
+		for (const [index, stop] of (dark
+			? ["#150d2b", "#3a2164", "#8a3f6b"]
+			: ["#8fc3f5", "#c9b2ee", "#ffb99a"]
+		).entries()) {
+			sky.addColorStop(index / 2, stop);
+		}
+		c.fillStyle = sky;
+		c.fillRect(0, 0, width, height);
+
+		const dunes = dark ? ["#542a6e", "#a8482f", "#d9791f", "#2c1747"] : ["#b18be0", "#ff9d73", "#ffc75f", "#7d63c9"];
+		for (const [index, fill] of dunes.entries()) {
+			const base = height * (0.5 + index * 0.13);
+			const wave = c.createLinearGradient(0, base - height * 0.2, width, height);
+			wave.addColorStop(0, fill);
+			wave.addColorStop(1, dunes[(index + 1) % dunes.length]!);
+			c.fillStyle = wave;
+			c.beginPath();
+			c.moveTo(0, base + height * 0.1 * (index % 2 ? -1 : 1));
+			c.bezierCurveTo(
+				width * 0.3,
+				base - height * 0.3,
+				width * 0.55,
+				base + height * 0.32,
+				width,
+				base - height * 0.12,
+			);
+			c.lineTo(width, height);
+			c.lineTo(0, height);
+			c.fill();
+		}
+
+		const narrow = width / u < 720;
+		const margin = (narrow ? 20 : 56) * u;
+		const size = Math.min(width * (narrow ? 0.135 : 0.092), height * 0.17);
+		c.fillStyle = "#fff";
+		c.textBaseline = "alphabetic";
+		c.font = `800 ${size}px ${getComputedStyle(document.body).fontFamily}`;
+		const top = (narrow ? 90 : 100) * u + size;
+		const headline = ["Press Print.", "The screen", "holds still."];
+		for (const [index, line] of headline.entries()) c.fillText(line, margin, top + index * size * 0.98);
+		hint = {
+			height: size * 1.14,
+			width: c.measureText(headline[0]!).width + 24 * u,
+			x: margin - 12 * u,
+			y: top - size * 0.88,
+		};
+
+		windows = [];
+		const panel = 40 * u;
+		const editor = narrow
+			? { height: 128 * u, width: width - margin * 2, x: margin, y: height - panel - 148 * u }
+			: { height: height * 0.4, width: width * 0.4, x: width * 0.54, y: height * 0.17 };
+		drawWindow(c, editor, "checkout.ts", (x, y) => {
+			const lines = [
+				["export function total(items: Item[]) {", dark ? "#d8c9f5" : "#40305e"],
+				["  return items.reduce((sum, item) => {", dark ? "#d8c9f5" : "#40305e"],
+				["    return sum + item.price;", "#e0507a"],
+				["  }, 0);", dark ? "#d8c9f5" : "#40305e"],
+				["}", dark ? "#d8c9f5" : "#40305e"],
+			];
+			const text = Math.min(15 * u, editor.width / 25);
+			c.font = `${text}px ${getComputedStyle(document.querySelector("kbd")!).fontFamily}`;
+			for (const [index, [line, fill]] of lines.entries()) {
+				c.fillStyle = fill!;
+				c.fillText(line!, x + 16 * u, y + text * (1.7 + index * 1.45));
+			}
+		});
+
+		if (!narrow) {
+			const toast = { height: 104 * u, width: 300 * u, x: width - 330 * u, y: height - panel - 134 * u };
+			drawWindow(c, toast, "Notification", (x, y) => {
+				c.fillStyle = dark ? "#f4eefa" : "#21162f";
+				c.font = `600 ${16 * u}px ${getComputedStyle(document.body).fontFamily}`;
+				c.fillText("Gone in 3 seconds.", x + 16 * u, y + 30 * u);
+				c.font = `${14 * u}px ${getComputedStyle(document.body).fontFamily}`;
+				c.fillText("Not if you press Print.", x + 16 * u, y + 52 * u);
+			});
+		}
+
+		c.fillStyle = dark ? "rgb(20 14 32 / 88%)" : "rgb(250 246 255 / 88%)";
+		c.fillRect(0, height - panel, width, panel);
+		c.fillStyle = dark ? "#f4eefa" : "#21162f";
+		c.font = `${14 * u}px ${getComputedStyle(document.body).fontFamily}`;
+		const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+		c.fillText(time, width - 56 * u, height - panel / 2 + 5 * u);
+		for (const [index, fill] of ["#3daee9", "#f67400", "#27ae60", "#9b59b6"].entries()) {
+			c.fillStyle = fill;
+			c.beginPath();
+			c.roundRect(16 * u + index * 34 * u, height - panel + 9 * u, 22 * u, 22 * u, 5 * u);
+			c.fill();
+		}
+
+		marks = narrow
+			? []
+			: [
+					{
+						color: "#ed1c24",
+						points: [
+							{ x: editor.x + editor.width * 0.94, y: editor.y + editor.height * 0.86 },
+							{ x: editor.x + editor.width * 0.62, y: editor.y + 34 * u + Math.min(15 * u, editor.width / 25) * 4.4 },
+						],
+						tool: "arrow",
+					},
+					{
+						color: "#ed1c24",
+						points: [{ x: editor.x + editor.width * 0.94, y: editor.y + editor.height * 0.86 }],
+						tool: "step",
+					},
+				];
+	}
+
+	function drawWindow(c: CanvasRenderingContext2D, box: Box, title: string, body: (x: number, y: number) => void) {
+		const dark = isDark();
+		const bar = 32 * scale;
+		windows.push(box);
+		c.save();
+		c.shadowColor = "rgb(0 0 0 / 40%)";
+		c.shadowBlur = 30 * scale;
+		c.shadowOffsetY = 10 * scale;
+		c.fillStyle = dark ? "#1b1429" : "#fffdff";
+		c.beginPath();
+		c.roundRect(box.x, box.y, box.width, box.height, 7 * scale);
+		c.fill();
+		c.restore();
+		c.save();
+		c.beginPath();
+		c.roundRect(box.x, box.y, box.width, box.height, 7 * scale);
+		c.clip();
+		c.fillStyle = dark ? "#2b2140" : "#ece3f5";
+		c.fillRect(box.x, box.y, box.width, bar);
+		c.fillStyle = dark ? "#cbbfe0" : "#54456b";
+		c.font = `${13 * scale}px ${getComputedStyle(document.body).fontFamily}`;
+		c.textAlign = "center";
+		c.fillText(title, box.x + box.width / 2, box.y + 21 * scale);
+		c.textAlign = "left";
+		body(box.x, box.y + bar);
+		c.restore();
+	}
+
+	function drawMark(c: CanvasRenderingContext2D, mark: Mark, number: number) {
+		const [start] = mark.points;
+		const end = mark.points.at(-1)!;
+		if (!start) return;
+		c.strokeStyle = mark.color;
+		c.fillStyle = mark.color;
+		c.lineWidth = 3 * scale;
+		c.lineJoin = "round";
+		c.lineCap = "round";
+		c.beginPath();
+
+		switch (mark.tool) {
+			case "rectangle": {
+				const box = boxBetween(start, end);
+				c.strokeRect(box.x, box.y, box.width, box.height);
+				break;
+			}
+			case "freehand":
+				for (const point of mark.points) c.lineTo(point.x, point.y);
+				c.stroke();
+				break;
+			case "arrow": {
+				const angle = Math.atan2(end.y - start.y, end.x - start.x);
+				const head = 15 * scale;
+				c.moveTo(start.x, start.y);
+				c.lineTo(end.x - Math.cos(angle) * head * 0.7, end.y - Math.sin(angle) * head * 0.7);
+				c.stroke();
+				c.beginPath();
+				c.moveTo(end.x, end.y);
+				c.lineTo(end.x - Math.cos(angle - 0.45) * head, end.y - Math.sin(angle - 0.45) * head);
+				c.lineTo(end.x - Math.cos(angle + 0.45) * head, end.y - Math.sin(angle + 0.45) * head);
+				c.fill();
+				break;
+			}
+			case "step":
+				c.arc(start.x, start.y, 13 * scale, 0, Math.PI * 2);
+				c.fill();
+				c.fillStyle = mark.color === "#fcfcfc" || mark.color === "#fdbc4b" ? "#000" : "#fff";
+				c.font = `700 ${14 * scale}px ${getComputedStyle(document.body).fontFamily}`;
+				c.textAlign = "center";
+				c.fillText(String(number), start.x, start.y + 5 * scale);
+				c.textAlign = "left";
+		}
+	}
+
+	function drawMarks(c: CanvasRenderingContext2D) {
+		let steps = 0;
+		for (const mark of drawing ? [...marks, drawing] : marks) {
+			if (mark.tool === "step") steps++;
+			drawMark(c, mark, steps);
+		}
+	}
+
+	/** What a release or Enter would capture. */
+	function highlighted(): Box {
+		const screen = { height: canvas.height, width: canvas.width, x: 0, y: 0 };
+		if (tool !== "select") return screen;
+		if (dragStart && pointer) {
+			const box = boxBetween(dragStart, pointer);
+			if (Math.max(box.width, box.height) > DRAG_THRESHOLD * scale) return box;
+		}
+		if (!pointer) return hint ?? screen;
+		return windows.findLast((box) => contains(box, pointer!)) ?? screen;
+	}
+
+	function caption(text: string, x: number, y: number) {
+		context.font = `${12 * scale}px ${getComputedStyle(document.querySelector("kbd")!).fontFamily}`;
+		const width = context.measureText(text).width + 10 * scale;
+		const left = Math.max(0, Math.min(x, canvas.width - width));
+		context.fillStyle = "rgb(0 0 0 / 75%)";
+		context.fillRect(left, y, width, 20 * scale);
+		context.fillStyle = "#fff";
+		context.fillText(text, left + 5 * scale, y + 14 * scale);
+	}
+
+	function drawMagnifier({ x, y }: Point) {
+		const cell = 8 * scale;
+		const size = MAGNIFIER_CELLS * cell;
+		const offset = 24 * scale;
+		const left = x + offset + size > canvas.width ? x - offset - size : x + offset;
+		const top = y + offset + size + 20 * scale > canvas.height ? y - offset - size - 20 * scale : y + offset;
+		const half = (MAGNIFIER_CELLS - 1) / 2;
+
+		context.imageSmoothingEnabled = false;
+		context.fillStyle = "#000";
+		context.fillRect(left, top, size, size);
+		context.drawImage(scene, x - half, y - half, MAGNIFIER_CELLS, MAGNIFIER_CELLS, left, top, size, size);
+		context.strokeStyle = "#fff";
+		context.lineWidth = scale;
+		context.strokeRect(left, top, size, size);
+		context.strokeRect(left + half * cell, top + half * cell, cell, cell);
+
+		const [red = 0, green = 0, blue = 0] = scene.getContext("2d")!.getImageData(x, y, 1, 1).data;
+		const hex = [red, green, blue].map((channel) => channel.toString(16).padStart(2, "0")).join("");
+		caption(`${x}, ${y}  #${hex.toUpperCase()}`, left, top + size);
+	}
+
+	function render() {
+		frame = 0;
+		context.drawImage(scene, 0, 0);
+		drawMarks(context);
+		if (tool !== "select") return;
+
+		const box = highlighted();
+		context.fillStyle = "rgb(0 0 0 / 45%)";
+		context.beginPath();
+		context.rect(0, 0, canvas.width, canvas.height);
+		context.rect(box.x, box.y, box.width, box.height);
+		context.fill("evenodd");
+		context.strokeStyle = HIGHLIGHT;
+		context.lineWidth = 2 * scale;
+		context.strokeRect(box.x, box.y, box.width, box.height);
+		caption(`${Math.round(box.width)} × ${Math.round(box.height)}`, box.x, Math.max(0, box.y - 22 * scale));
+		if (pointer) drawMagnifier(pointer);
+	}
+
+	function invalidate() {
+		frame ||= requestAnimationFrame(render);
+	}
+
+	function layout() {
+		const { height, width } = canvas.getBoundingClientRect();
+		scale = Math.min(devicePixelRatio, 2);
+		canvas.width = scene.width = Math.round(width * scale);
+		canvas.height = scene.height = Math.round(height * scale);
+		pointer = null;
+		drawScene();
+		invalidate();
+	}
+
+	function fileName(now: Date) {
+		const pad = (value: number) => String(value).padStart(2, "0");
+		return `Blink_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+	}
+
+	function blink() {
+		if (reducedMotion.matches) return;
+		for (const [lid, from] of [
+			[".lid-top", "-101%"],
+			[".lid-bottom", "101%"],
+		] as const) {
+			document
+				.querySelector(lid)!
+				.animate([{ translate: `0 ${from}` }, { offset: 0.45, translate: "0 0" }, { translate: `0 ${from}` }], {
+					duration: 260,
+					easing: "ease-in-out",
+				});
+		}
+	}
+
+	function capture() {
+		const box = highlighted();
+		const width = Math.round(box.width);
+		const height = Math.round(box.height);
+		if (width < 1 || height < 1) return;
+
+		const output = document.createElement("canvas");
+		output.width = width;
+		output.height = height;
+		const c = output.getContext("2d")!;
+		c.translate(-Math.round(box.x), -Math.round(box.y));
+		c.drawImage(scene, 0, 0);
+		drawMarks(c);
+		blink();
+		marks = [];
+		invalidate();
+		output.toBlob((blob) => blob && void addToLibrary(blob, width, height), "image/png");
+	}
+
+	async function addToLibrary(blob: Blob, width: number, height: number) {
+		const name = `${fileName(new Date())}.png`;
+		const url = URL.createObjectURL(blob);
+		const item = document.createElement("li");
+		item.className = "capture";
+
+		const image = new Image();
+		image.src = url;
+		image.alt = `Capture of ${width} by ${height} pixels`;
+
+		const details = document.createElement("p");
+		details.textContent = `${width} × ${height}, ${Math.ceil(blob.size / 1000)} kB`;
+
+		const actions = document.createElement("p");
+		actions.style.cssText = "display: flex; gap: 0.75rem";
+		const copy = document.createElement("button");
+		copy.type = "button";
+		copy.textContent = "Copy";
+		copy.addEventListener("click", async () => {
+			await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+			copy.textContent = "Copied";
+		});
+		const save = document.createElement("a");
+		save.href = url;
+		save.download = name;
+		save.textContent = "Save";
+		actions.append(copy, save);
+
+		item.append(image, details, actions);
+		await image.decode();
+		document.querySelector("#library-empty")?.remove();
+		library.prepend(item);
+		while (library.children.length > MAX_CAPTURES) {
+			const last = library.lastElementChild!;
+			URL.revokeObjectURL(last.querySelector("img")!.src);
+			last.remove();
+		}
+
+		lastCapture = { height, width };
+		updatePattern();
+	}
+
+	function position(event: MouseEvent): Point {
+		const bounds = canvas.getBoundingClientRect();
+		const clamp = (value: number, max: number) => Math.max(0, Math.min(Math.floor(value * scale), max - 1));
+		return { x: clamp(event.clientX - bounds.left, canvas.width), y: clamp(event.clientY - bounds.top, canvas.height) };
+	}
+
+	canvas.addEventListener("pointermove", (event) => {
+		pointer = position(event);
+		if (drawing?.tool === "freehand") drawing.points.push(pointer);
+		else if (drawing && drawing.tool !== "step") drawing.points[1] = pointer;
+		invalidate();
+	});
+
+	canvas.addEventListener("pointerdown", (event) => {
+		if (event.button !== 0) return;
+		canvas.setPointerCapture(event.pointerId);
+		pointer = position(event);
+		if (tool === "select") dragStart = pointer;
+		else drawing = { color, points: [pointer], tool };
+		invalidate();
+	});
+
+	canvas.addEventListener("pointerup", (event) => {
+		if (event.button !== 0) return;
+		if (drawing) {
+			if (drawing.tool === "step" || drawing.points.length > 1) marks.push(drawing);
+			drawing = null;
+		} else if (dragStart) {
+			capture();
+			dragStart = null;
+		}
+		if (event.pointerType === "touch") pointer = null;
+		invalidate();
+	});
+
+	canvas.addEventListener("pointercancel", () => {
+		dragStart = drawing = pointer = null;
+		invalidate();
+	});
+
+	canvas.addEventListener("pointerleave", () => {
+		if (dragStart || drawing) return;
+		pointer = null;
+		invalidate();
+	});
+
+	// As in the app: right click a drawing to remove it.
+	canvas.addEventListener("contextmenu", (event) => {
+		event.preventDefault();
+		const at = position(event);
+		const reach = 14 * scale;
+		const index = marks.findLastIndex(({ points, tool: kind }) => {
+			if (kind === "freehand" || kind === "step") {
+				return points.some((point) => Math.hypot(point.x - at.x, point.y - at.y) < reach);
+			}
+			const box = boxBetween(points[0]!, points.at(-1)!);
+			return contains(
+				{ height: box.height + reach * 2, width: box.width + reach * 2, x: box.x - reach, y: box.y - reach },
+				at,
+			);
+		});
+		if (index >= 0) marks.splice(index, 1);
+		invalidate();
+	});
+
+	const toolButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-tool]")];
+	const colorButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-color]")];
+
+	function press(buttons: HTMLButtonElement[], pressed: HTMLButtonElement) {
+		for (const button of buttons) button.setAttribute("aria-pressed", String(button === pressed));
+	}
+
+	function pickTool(button: HTMLButtonElement) {
+		tool = button.dataset.tool as Tool;
+		press(toolButtons, button);
+		invalidate();
+	}
+
+	function pickColor(button: HTMLButtonElement) {
+		color = button.dataset.color!;
+		press(colorButtons, button);
+	}
+
+	function undo() {
+		marks.pop();
+		invalidate();
+	}
+
+	for (const button of toolButtons) button.addEventListener("click", () => pickTool(button));
+	for (const button of colorButtons) button.addEventListener("click", () => pickColor(button));
+	document.querySelector("#undo")!.addEventListener("click", undo);
+
+	canvas.addEventListener("pointerenter", () =>
+		canvas.focus({ focusVisible: false, preventScroll: true } as FocusOptions),
+	);
+
+	canvas.addEventListener("keydown", (event) => {
+		const key = event.key.toLowerCase();
+		if ((event.ctrlKey || event.metaKey) && key === "z") undo();
+		else if (event.ctrlKey || event.metaKey || event.altKey) return;
+		else if (key === "enter") capture();
+		else if (key === "escape") dragStart = drawing = null;
+		else if (/^[1-6]$/.test(key)) pickColor(colorButtons[Number(key) - 1]!);
+		else {
+			const button = toolButtons[["s", "r", "a", "f", "n"].indexOf(key)];
+			if (!button) return;
+			pickTool(button);
+		}
+		event.preventDefault();
+		invalidate();
+	});
+
+	// Upload path playground, with the app's placeholders.
+	const pattern = document.querySelector<HTMLInputElement>("#pattern")!;
+	const patternOutput = document.querySelector<HTMLOutputElement>("#pattern-output")!;
+	let lastCapture = { height: 1259, width: 1945 };
+
+	function randomFrom(alphabet: string, length: number) {
+		return Array.from(
+			crypto.getRandomValues(new Uint32Array(length)),
+			(value) => alphabet[value % alphabet.length],
+		).join("");
+	}
+
+	const digits = "0123456789";
+	const alphanumeric = `abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ${digits}`;
+
+	const placeholders: Record<string, (now: Date, length: number) => string> = {
+		day: (now) => String(now.getDate()).padStart(2, "0"),
+		extension: () => "png",
+		filename: fileName,
+		height: () => String(lastCapture.height),
+		hour: (now) => String(now.getHours()).padStart(2, "0"),
+		millisecond: (now) => String(now.getMilliseconds()).padStart(3, "0"),
+		minute: (now) => String(now.getMinutes()).padStart(2, "0"),
+		month: (now) => String(now.getMonth() + 1).padStart(2, "0"),
+		"month-name": (now) => now.toLocaleString("en", { month: "long" }),
+		random: (_, length) => randomFrom(alphanumeric, length),
+		"random-digits": (_, length) => randomFrom(digits, length),
+		"random-hex": (_, length) => randomFrom(`${digits}abcdef`, length),
+		second: (now) => String(now.getSeconds()).padStart(2, "0"),
+		unix: (now) => String(Math.floor(now.getTime() / 1000)),
+		uuid: () => randomFrom(`${digits}abcdef`, 32).replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12})$/, "$1-$2-4$3-a$4-$5"),
+		weekday: (now) => now.toLocaleString("en", { weekday: "long" }),
+		width: () => String(lastCapture.width),
+		year: (now) => String(now.getFullYear()),
+	};
+
+	function updatePattern() {
+		const now = new Date();
+		let unknown = "";
+		const path = pattern.value.replace(/\{([a-z-]+)(?::(\d+))?\}/g, (match, name: string, length?: string) => {
+			const expand = placeholders[name];
+			if (!expand) unknown ||= match;
+			return expand?.(now, Math.min(Number(length ?? 8), 64)) ?? match;
+		});
+		patternOutput.classList.toggle("pattern-error", unknown !== "" || path === "");
+		patternOutput.textContent = unknown
+			? `${unknown} isn't a placeholder shown here`
+			: path || "The path can't be empty";
+	}
+
+	pattern.addEventListener("input", updatePattern);
+	document.querySelector("#placeholders")!.addEventListener("click", (event) => {
+		const placeholder = (event.target as HTMLElement).dataset.placeholder;
+		if (!placeholder) return;
+		const start = pattern.selectionStart ?? pattern.value.length;
+		pattern.setRangeText(placeholder, start, pattern.selectionEnd ?? start, "end");
+		pattern.focus();
+		updatePattern();
+	});
+	updatePattern();
+
+	void document.fonts.ready.then(() => {
+		new ResizeObserver(layout).observe(canvas);
+		new MutationObserver(layout).observe(document.documentElement, { attributeFilter: ["class"] });
+	});
+</script>

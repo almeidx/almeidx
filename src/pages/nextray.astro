@@ -1,0 +1,489 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Install from "@/components/install.astro";
+import ReleaseLine from "@/components/release-line.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const SHIELD = "M128 48 L190 68 V122 C190 166 162 192 128 208 C94 192 66 166 66 122 V68 Z";
+const POWER = "M146.6 107.8 A28 28 0 1 1 109.4 107.8 M128 90 V126";
+
+const clicks = [
+	{ action: "opens the window", name: "Click" },
+	{ action: "turns NextDNS on or off", name: "Middle-click" },
+	{ action: "shows the menu", name: "Right-click" },
+];
+---
+
+<LandingLayout
+	description="A native NextDNS switch for the KDE Plasma system tray. Middle-click to turn it on or off. It sleeps the rest of the time."
+	page="/nextray"
+	title="Nextray: a NextDNS switch for your system tray"
+>
+	<section class="hero relative overflow-hidden">
+		<div class="mx-auto flex max-w-6xl flex-col items-center px-4 pt-6 pb-10 text-center sm:px-6">
+			<h1 class="max-w-3xl font-extrabold text-4xl leading-none tracking-tight sm:text-6xl">
+				NextDNS, one middle-click away.
+			</h1>
+
+			<button aria-label="NextDNS" aria-pressed="false" class="switch" data-toggle type="button">
+				<svg aria-hidden="true" viewBox="56 38 144 180">
+					<path class="shield" d={SHIELD}></path>
+					<path class="power" d={POWER} fill="none"></path>
+				</svg>
+			</button>
+
+			<div aria-live="polite">
+				<p class="font-bold text-2xl sm:text-3xl" data-state-title>
+					NextDNS is off
+				</p>
+				<p class="mt-1 text-lg" data-state-detail>
+					DNS queries don't go through NextDNS
+				</p>
+			</div>
+		</div>
+
+		<div class="desktop relative mx-auto max-w-6xl px-4 sm:px-6">
+			<div aria-label="Nextray" class="app-window" hidden id="app-window" role="dialog">
+				<div class="app-title">
+					<span>Nextray</span>
+					<button aria-label="Close" id="close-window" type="button">
+						✕
+					</button>
+				</div>
+				<div class="space-y-4 p-4">
+					<div class="flex items-center gap-3">
+						<svg aria-hidden="true" class="w-10 shrink-0" viewBox="56 38 144 180">
+							<path class="shield" d={SHIELD}></path>
+							<path class="power" d={POWER} fill="none"></path>
+						</svg>
+						<div class="mr-auto text-left">
+							<p class="font-bold" data-state-title></p>
+							<p class="text-sm opacity-70" data-state-detail></p>
+						</div>
+						<button class="push" data-toggle data-toggle-text type="button">
+							Turn On
+						</button>
+					</div>
+					<form class="grid grid-cols-[auto_1fr_auto] items-center gap-2 text-left" id="profile-form">
+						<label for="profile">Profile</label>
+						<input
+							autocapitalize="off"
+							autocomplete="off"
+							class="min-w-0 rounded border px-2 py-1.5"
+							id="profile"
+							pattern="[0-9a-z]+"
+							placeholder="Profile ID from my.nextdns.io"
+							spellcheck="false"
+							value="abc123"
+						/>
+						<button class="push" disabled id="apply" type="submit">
+							Apply
+						</button>
+						<span>Test</span>
+						<output class="truncate opacity-70" id="test-result">
+							Not run yet
+						</output>
+						<button class="push" id="test" type="button">
+							Test
+						</button>
+					</form>
+					<label class="flex items-center gap-2 text-sm">
+						<input checked id="notifications" type="checkbox" /> Notifications
+					</label>
+				</div>
+			</div>
+
+			<div aria-live="polite" class="bubble" hidden id="bubble"></div>
+
+			<div class="menu" hidden id="menu" role="menu">
+				<button data-toggle data-toggle-text role="menuitem" type="button">
+					Turn On
+				</button>
+				<button id="menu-test" role="menuitem" type="button">
+					Test Connection
+				</button>
+				<button id="menu-open" role="menuitem" type="button">
+					Open Nextray
+				</button>
+			</div>
+
+			<div class="panel">
+				<p class="mr-auto hidden text-sm sm:block">A pretend panel. The icon works like the real one:</p>
+				<button aria-haspopup="menu" aria-label="Nextray tray icon" class="tray" id="tray" type="button">
+					<svg aria-hidden="true" viewBox="56 38 144 180">
+						<path class="shield" d={SHIELD}></path>
+						<path class="power" d={POWER} fill="none"></path>
+					</svg>
+				</button>
+				<time class="text-sm tabular-nums" id="clock"></time>
+			</div>
+		</div>
+	</section>
+
+	<div class="mx-auto max-w-4xl space-y-28 px-4 py-20 sm:px-6">
+		<section>
+			<h2 class="sr-only">In the tray</h2>
+			<dl class="text-2xl sm:text-4xl">
+				{clicks.map(({ action, name }) => (
+					<div class="flex flex-wrap items-baseline gap-x-4 border-b py-5">
+						<dt class="font-bold">{name}</dt>
+						<dd class="font-light">{action}</dd>
+					</div>
+				))}
+			</dl>
+			<p class="mt-5 text-lg">Or set a keyboard shortcut in System Settings, and don't click at all.</p>
+		</section>
+
+		<section class="grid gap-8 md:grid-cols-[3fr_2fr]">
+			<div class="space-y-4 text-lg">
+				<h2 class="font-bold text-3xl">Off means off</h2>
+				<p>
+					Some network won't let you sign in with your own DNS. Turn NextDNS off, get through, turn it back on. If you
+					restart in between, it stays the way you left it.
+				</p>
+				<p>
+					When you want to be sure, <b>Test</b> checks that your queries really go through NextDNS, and tells you the
+					protocol, the server and how long the answer took.
+				</p>
+			</div>
+			<div class="space-y-4 text-lg">
+				<h2 class="font-bold text-3xl">It doesn't poll</h2>
+				<p>
+					Nextray sleeps until systemd reports a change. If the service fails, it tells you, because systemd told it.
+				</p>
+			</div>
+		</section>
+
+		<section class="scroll-mt-8" id="install">
+			<div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+				<h2 class="font-bold text-3xl">Install Nextray</h2>
+				<ReleaseLine license="Apache-2.0" repo="almeidx/nextray" />
+			</div>
+			<Install
+				deb="Debian 13, Ubuntu 26.04"
+				debPrerequisites={[
+					"sudo curl -fsSL https://repo.nextdns.io/nextdns.gpg -o /etc/apt/keyrings/nextdns.gpg",
+					'echo "deb [signed-by=/etc/apt/keyrings/nextdns.gpg] https://repo.nextdns.io/deb stable main" |',
+					"  sudo tee /etc/apt/sources.list.d/nextdns.list",
+				].join("\n")}
+				name="nextray"
+				rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10"
+				rpmPrerequisites="sudo curl -Ls https://repo.nextdns.io/nextdns.repo -o /etc/yum.repos.d/nextdns.repo"
+			>
+				<p class="mt-1">
+					On Arch, install{" "}
+					<ExternalLink href="https://aur.archlinux.org/packages/nextdns">nextdns from the AUR</ExternalLink> first.
+					CachyOS already has it. Then paste in your profile ID from{" "}
+					<ExternalLink href="https://my.nextdns.io">my.nextdns.io</ExternalLink>.
+				</p>
+			</Install>
+			<p class="mt-6 text-sm opacity-70">
+				Nextray is a separate project and isn't made by NextDNS. To test your own connection from here, open{" "}
+				<ExternalLink href="https://test.nextdns.io">test.nextdns.io</ExternalLink>.
+			</p>
+		</section>
+	</div>
+</LandingLayout>
+
+<style is:global>
+	@property --background {
+		inherits: true;
+		initial-value: #e4e5e7;
+		syntax: "<color>";
+	}
+
+	@property --foreground {
+		inherits: true;
+		initial-value: #26282c;
+		syntax: "<color>";
+	}
+
+	/* Off is grey. On, the whole page takes the shield's blue. */
+	body.landing {
+		--background: light-dark(#e2e3e5, #1a1b1d);
+		--foreground: light-dark(#2b2d31, #c9cbd0);
+		--muted: color-mix(in srgb, var(--foreground) 9%, transparent);
+		--muted-foreground: var(--foreground);
+		--border: color-mix(in srgb, var(--foreground) 28%, transparent);
+		--accent: var(--foreground);
+		--shield: light-dark(#8d9096, #5b5e65);
+		--glyph: light-dark(#e2e3e5, #1a1b1d);
+
+		transition:
+			--background 0.45s,
+			--foreground 0.45s;
+	}
+
+	body.landing.on {
+		--background: light-dark(#2f5fe0, #1c3f9f);
+		--foreground: #fff;
+		--shield: #fff;
+		--glyph: light-dark(#2f5fe0, #1c3f9f);
+	}
+
+	.shield {
+		fill: var(--shield);
+		stroke: var(--shield);
+		stroke-linejoin: round;
+		stroke-width: 12;
+		transition: fill 0.45s;
+	}
+
+	.power {
+		stroke: var(--glyph);
+		stroke-linecap: round;
+		stroke-width: 14;
+	}
+
+	.switch {
+		width: min(17rem, 60vw);
+		margin-block: 2rem 1.5rem;
+		cursor: pointer;
+		border-radius: 30%;
+		transition: scale 0.15s;
+	}
+
+	.switch svg {
+		width: 100%;
+	}
+
+	.switch:active {
+		scale: 0.95;
+	}
+
+	:is(.switch, .tray, .push, .menu button):focus-visible {
+		outline: 3px solid var(--foreground);
+		outline-offset: 3px;
+	}
+
+	.desktop {
+		min-height: 4rem;
+	}
+
+	.panel {
+		--foreground: light-dark(#25272b, #f0f1f3);
+
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.75rem;
+		border-radius: 0.75rem;
+		background: light-dark(#f7f8f9, #2a2c31);
+		padding: 0.4rem 1rem;
+		color: var(--foreground);
+	}
+
+	.tray {
+		width: 2.6rem;
+		cursor: pointer;
+		border-radius: 0.4rem;
+		padding: 0.35rem 0.5rem;
+	}
+
+	.tray:hover {
+		background: rgb(128 128 128 / 25%);
+	}
+
+	.panel,
+	.app-window,
+	.menu {
+		--glyph: light-dark(#fff, #2a2c31);
+		--shield: light-dark(#8d9096, #888c95);
+	}
+
+	.on :is(.panel, .app-window, .menu) {
+		--shield: light-dark(#2f5fe0, #6ea8ff);
+	}
+
+	.app-window,
+	.menu,
+	.bubble {
+		position: absolute;
+		z-index: 10;
+		right: 1.5rem;
+		bottom: calc(100% + 0.75rem);
+		border: 1px solid rgb(128 128 128 / 40%);
+		border-radius: 0.6rem;
+		background: light-dark(#f7f8f9, #2a2c31);
+		box-shadow: 0 1rem 3rem rgb(0 0 0 / 30%);
+		color: light-dark(#25272b, #f0f1f3);
+	}
+
+	.app-window {
+		--border: rgb(128 128 128 / 45%);
+
+		width: min(31rem, calc(100vw - 3rem));
+	}
+
+	.app-title {
+		display: flex;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--border);
+		padding: 0.5rem 1rem;
+		font-size: 0.9rem;
+	}
+
+	.app-title button {
+		cursor: pointer;
+	}
+
+	.push {
+		min-width: 5rem;
+		cursor: pointer;
+		border: 1px solid rgb(128 128 128 / 45%);
+		border-radius: 0.35rem;
+		padding: 0.35rem 0.8rem;
+	}
+
+	.push:hover:not(:disabled) {
+		border-color: #3daee9;
+	}
+
+	.push:disabled {
+		cursor: default;
+		opacity: 0.45;
+	}
+
+	.menu {
+		display: grid;
+		min-width: 12rem;
+		padding: 0.3rem;
+	}
+
+	.menu[hidden] {
+		display: none;
+	}
+
+	.menu button {
+		cursor: pointer;
+		border-radius: 0.35rem;
+		padding: 0.5rem 0.8rem;
+		text-align: left;
+	}
+
+	.menu button:hover {
+		background: #3daee9;
+		color: #06141c;
+	}
+
+	.bubble {
+		right: auto;
+		left: 1.5rem;
+		padding: 0.8rem 1.2rem;
+	}
+</style>
+
+<script>
+	const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+
+	const appWindow = get("#app-window");
+	const menu = get("#menu");
+	const tray = get("#tray");
+	const bubble = get("#bubble");
+	const profile = get<HTMLInputElement>("#profile");
+	const apply = get<HTMLButtonElement>("#apply");
+	const testResult = get("#test-result");
+
+	let on = false;
+	let activeProfile = profile.value;
+	let bubbleTimer = 0;
+
+	// Every string below is the app's own.
+	function render() {
+		document.body.classList.toggle("on", on);
+		get(".switch").ariaPressed = String(on);
+		for (const title of document.querySelectorAll("[data-state-title]")) {
+			title.textContent = on ? "NextDNS is on" : "NextDNS is off";
+		}
+		for (const detail of document.querySelectorAll("[data-state-detail]")) {
+			detail.textContent = on ? `Profile ${activeProfile}` : "DNS queries don't go through NextDNS";
+		}
+		for (const text of document.querySelectorAll("[data-toggle-text]")) text.textContent = on ? "Turn Off" : "Turn On";
+	}
+
+	function notify(text: string) {
+		if (!get<HTMLInputElement>("#notifications").checked) return;
+		bubble.textContent = text;
+		bubble.hidden = false;
+		clearTimeout(bubbleTimer);
+		bubbleTimer = window.setTimeout(() => (bubble.hidden = true), 3000);
+	}
+
+	function toggle() {
+		on = !on;
+		testResult.textContent = "Not run yet";
+		render();
+		notify(on ? "NextDNS is on" : "NextDNS is off");
+	}
+
+	function test() {
+		testResult.textContent = on ? "Using NextDNS · DOH · example-1 · 14 ms" : "Not using NextDNS · 14 ms";
+	}
+
+	function openWindow() {
+		menu.hidden = true;
+		appWindow.hidden = false;
+		profile.focus({ preventScroll: true });
+	}
+
+	/** Middle-click works on every switch here, and must not start the browser's autoscroll. */
+	function onMiddleClick(element: HTMLElement) {
+		element.addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault());
+		element.addEventListener("auxclick", (event) => event.button === 1 && toggle());
+	}
+
+	for (const button of document.querySelectorAll("[data-toggle]")) {
+		button.addEventListener("click", () => {
+			menu.hidden = true;
+			toggle();
+		});
+	}
+	onMiddleClick(get(".switch"));
+	onMiddleClick(tray);
+
+	tray.addEventListener("click", () => {
+		if (appWindow.hidden) openWindow();
+		else appWindow.hidden = true;
+	});
+	tray.addEventListener("contextmenu", (event) => {
+		event.preventDefault();
+		appWindow.hidden = true;
+		menu.hidden = !menu.hidden;
+		if (!menu.hidden) menu.querySelector("button")!.focus({ preventScroll: true });
+	});
+	get("#menu-open").addEventListener("click", openWindow);
+	get("#menu-test").addEventListener("click", () => {
+		openWindow();
+		test();
+	});
+	get("#test").addEventListener("click", test);
+	get("#close-window").addEventListener("click", () => {
+		appWindow.hidden = true;
+		tray.focus();
+	});
+
+	profile.addEventListener("input", () => {
+		apply.disabled = profile.value === "" || profile.value === activeProfile || !profile.validity.valid;
+	});
+	get("#profile-form").addEventListener("submit", (event) => {
+		event.preventDefault();
+		if (apply.disabled) return;
+		activeProfile = profile.value;
+		apply.disabled = true;
+		render();
+		notify("NextDNS profile changed");
+	});
+
+	document.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape") return;
+		appWindow.hidden = menu.hidden = true;
+	});
+	document.addEventListener("pointerdown", (event) => {
+		if (!menu.contains(event.target as Node) && !tray.contains(event.target as Node)) menu.hidden = true;
+	});
+
+	get("#clock").textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(
+		new Date(),
+	);
+	render();
+</script>

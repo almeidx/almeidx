@@ -1,0 +1,614 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Install from "@/components/install.astro";
+import ReleaseLine from "@/components/release-line.astro";
+import Screenshot from "@/components/screenshot.astro";
+import { projects } from "@/data/projects";
+import LandingLayout from "@/layouts/landing-layout.astro";
+import { lines, nodeReleases } from "@/lib/node-releases";
+
+const [screenshot] = projects.find((project) => project.page === "/versi")!.screenshots!;
+
+const FIRST_YEAR = 2022;
+const LAST_YEAR = 2030;
+const axisStart = Date.UTC(FIRST_YEAR, 0);
+const axisEnd = Date.UTC(LAST_YEAR, 6);
+const position = (date: string) => ((Date.parse(date) - axisStart) / (axisEnd - axisStart)) * 100;
+
+const rows = lines
+	.filter(({ end }) => end >= "2025")
+	.toReversed()
+	.map((line) => {
+		const boundaries = [
+			["alpha", line.alpha],
+			["current", line.start],
+			["lts", line.lts],
+			["maintenance", line.maintenance],
+			["end", line.end],
+		].filter((boundary): boundary is [string, string] => boundary[1] !== undefined);
+
+		return {
+			...line,
+			segments: boundaries.slice(0, -1).map(([phase, from], index) => {
+				const left = position(from);
+				return { left, phase, width: position(boundaries[index + 1]![1]) - left };
+			}),
+		};
+	});
+
+const years = Array.from({ length: LAST_YEAR - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index);
+const data = { axisEnd, axisStart, lines, releases: nodeReleases };
+---
+
+<LandingLayout
+	description="A native desktop app for managing Node.js versions with fnm, nvm or pnpm. See what's installed, what's out of support, and fix it in two clicks."
+	page="/versi"
+	title="Versi: manage your Node.js versions"
+>
+	<section class="mx-auto max-w-7xl px-4 pt-10 pb-20 sm:px-6 sm:pt-16">
+		<div class="grid items-end gap-x-16 gap-y-6 lg:grid-cols-[3fr_2fr]">
+			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">
+				Your Node.js has a <span class="expiry">best before</span> date.
+			</h1>
+			<p class="text-lg text-muted-foreground sm:text-xl">
+				Every release line does. Versi keeps track of which ones you have, which are out of support, and which have
+				known holes.
+			</p>
+		</div>
+
+		<div class="mt-12 flex flex-wrap items-center gap-2">
+			<button class="action primary" id="update-all" type="button">
+				Update All
+			</button>
+			<button class="action" id="clean-up" type="button">
+				Clean Up
+			</button>
+			<button class="action" hidden id="reset" type="button">
+				Start over
+			</button>
+			<p aria-live="polite" class="text-muted-foreground sm:ml-3" id="summary"></p>
+		</div>
+
+		<div class="mt-4 overflow-x-auto" id="scroller">
+			<div class="chart">
+				<div class="years" aria-hidden="true">
+					{years.map((year) => (
+						<span style={`left: ${position(`${year}-01-01`)}%`}>{year}</span>
+					))}
+				</div>
+
+				{rows.map(({ codename, end, major, segments }) => (
+					<div class="line" data-major={major}>
+						<p class="line-name">
+							<b>{major}</b> {codename}
+						</p>
+						<div class="track">
+							{segments.map(({ left, phase, width }) => (
+								<span class={`segment ${phase}`} style={`left: ${left}%; width: ${width}%`}>
+									{width > 9 && <span>{phase === "lts" ? "LTS" : phase}</span>}
+								</span>
+							))}
+							<span class="sr-only">Supported until {end}</span>
+						</div>
+					</div>
+				))}
+
+				<div class="today" id="today">
+					<span>today</span>
+				</div>
+			</div>
+		</div>
+
+		<p class="mt-3 text-muted-foreground text-sm">
+			The dots are a pretend computer's installed versions, on the day each came out. Pick a dot to make it the default.
+			Dates come from the <ExternalLink href="https://github.com/nodejs/Release">Node.js release schedule</ExternalLink>
+			.
+		</p>
+	</section>
+
+	<section class="border-y bg-muted">
+		<div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[2fr_3fr]">
+			<div>
+				<h2 class="font-bold text-3xl">Every release, however you remember it</h2>
+				<p class="mt-3 text-lg text-muted-foreground">
+					Search by version, by LTS codename, or just ask for the latest. These are all {nodeReleases.length} of them.
+				</p>
+				<label class="sr-only" for="search">
+					Search Node.js releases
+				</label>
+				<input
+					autocapitalize="off"
+					autocomplete="off"
+					class="mt-6 w-full rounded-lg border-2 border-foreground bg-background px-4 py-3 text-xl"
+					id="search"
+					placeholder="22, v22.11, jod, lts, latest"
+					spellcheck="false"
+					type="search"
+					value="jod"
+				/>
+				<div class="mt-3 flex flex-wrap gap-2 text-sm" id="examples">
+					{["22", "v22.11", "krypton", "lts", "latest"].map((example) => (
+						<button class="cursor-pointer rounded-full border px-3 py-1 hover:border-foreground" type="button">
+							{example}
+						</button>
+					))}
+				</div>
+			</div>
+
+			<div class="min-h-84">
+				<p aria-live="polite" class="text-muted-foreground text-sm" id="result-count"></p>
+				<ol class="mt-2" id="results"></ol>
+			</div>
+		</div>
+	</section>
+
+	<div class="mx-auto max-w-6xl space-y-28 px-4 py-20 sm:px-6">
+		<section class="grid items-end gap-10 lg:grid-cols-[3fr_2fr]">
+			<p class="font-light text-3xl leading-snug sm:text-4xl">
+				Keep the version manager you have. Versi is a window on top of fnm, nvm, or pnpm 11 and later. Your terminal
+				keeps working the way it did.
+			</p>
+			<div class="space-y-5">
+				<a class="action primary big" href="#install">
+					Install Versi
+				</a>
+				<ReleaseLine class="text-muted-foreground" license="GPL-3.0" repo="almeidx/versi" />
+			</div>
+		</section>
+
+		<Screenshot
+			class="rounded-lg"
+			screenshot={screenshot!}
+			sizes="(min-width: 1152px) 1104px, 100vw"
+			widths={[640, 1104, 1800]}
+		/>
+
+		<section class="grid gap-x-16 gap-y-10 md:grid-cols-2">
+			<div>
+				<h2 class="font-bold text-3xl">Update All</h2>
+				<p class="mt-2 text-lg text-muted-foreground">
+					Installs the newest release of every line you have. If your default was the one being replaced, the default
+					moves along with it.
+				</p>
+			</div>
+			<div>
+				<h2 class="font-bold text-3xl">Clean Up</h2>
+				<p class="mt-2 text-lg text-muted-foreground">
+					Removes older versions of each line and the ones past their end of life. Your default always stays, however
+					old it is.
+				</p>
+			</div>
+		</section>
+
+		<section class="scroll-mt-8" id="install">
+			<h2 class="mb-6 font-bold text-3xl">Install Versi</h2>
+			<Install
+				deb="Debian 13, Ubuntu 24.04 or newer"
+				name="versi"
+				rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled"
+			/>
+			<p class="mt-6">
+				On a Mac, get the zip for your chip from{" "}
+				<ExternalLink href="https://github.com/almeidx/versi/releases/latest">the latest release</ExternalLink>, unzip
+				it and run <code class="font-mono">./install.sh</code>. Versi updates itself from there.
+			</p>
+		</section>
+	</div>
+
+	<script define:vars={{ data }} is:inline>
+		window.nodeData = data;
+	</script>
+</LandingLayout>
+
+<style is:global>
+	body.landing {
+		--background: light-dark(#f6f9ef, #0c150d);
+		--foreground: light-dark(#14230f, #ebf5e4);
+		--muted: light-dark(#e8f0db, #142116);
+		--muted-foreground: light-dark(#53664b, #9db494);
+		--border: light-dark(#cbd9bb, #2a3f2b);
+		--accent: light-dark(#2e8b3d, #7dd15a);
+		--live: light-dark(#4fae3f, #6cc44c);
+		--expired: light-dark(#c0420f, #ff9a5c);
+	}
+
+	.expiry {
+		color: var(--expired);
+	}
+
+	.action {
+		display: inline-block;
+		cursor: pointer;
+		border: 1px solid var(--foreground);
+		border-radius: 0.5rem;
+		padding: 0.55rem 1.1rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.action:disabled {
+		cursor: default;
+		opacity: 0.35;
+	}
+
+	.action.primary {
+		background: var(--foreground);
+		color: var(--background);
+	}
+
+	.big {
+		padding: 0.8rem 1.6rem;
+	}
+
+	.chart {
+		--label: 7.5rem;
+
+		position: relative;
+		min-width: 52rem;
+		padding-top: 3.4rem;
+	}
+
+	.years,
+	.today {
+		position: absolute;
+		inset: 0 0 0 var(--label);
+		pointer-events: none;
+	}
+
+	.years span {
+		position: absolute;
+		top: 1.7rem;
+		bottom: 0;
+		border-left: 1px solid var(--border);
+		padding-left: 0.4rem;
+		color: var(--muted-foreground);
+		font-size: 0.8rem;
+	}
+
+	.line {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--label) 1fr;
+		align-items: center;
+		height: 3.4rem;
+	}
+
+	.line-name {
+		position: sticky;
+		z-index: 5;
+		left: 0;
+		background: var(--background);
+		padding-block: 0.5rem;
+		color: var(--muted-foreground);
+	}
+
+	.line-name b {
+		color: var(--foreground);
+		font-size: 1.4rem;
+	}
+
+	.track {
+		position: relative;
+		height: 1.9rem;
+	}
+
+	.segment {
+		position: absolute;
+		display: flex;
+		align-items: center;
+		height: 100%;
+		overflow: hidden;
+		padding-left: 0.6rem;
+		color: #0c2409;
+		font-size: 0.8rem;
+		text-transform: capitalize;
+	}
+
+	.segment.lts {
+		text-transform: none;
+	}
+
+	.segment:first-child {
+		border-radius: 0.35rem 0 0 0.35rem;
+	}
+
+	.segment:nth-last-child(1 of .segment) {
+		border-radius: 0 0.35rem 0.35rem 0;
+	}
+
+	.alpha {
+		border: 2px dashed var(--live);
+		border-right: 0;
+	}
+
+	.current {
+		background: color-mix(in oklab, var(--live) 62%, #f5e663);
+	}
+
+	.lts {
+		background: var(--live);
+	}
+
+	.maintenance {
+		background: color-mix(in oklab, var(--live) 42%, light-dark(#fff, #c8d8bd));
+	}
+
+	.line.expired .segment {
+		filter: grayscale(0.85);
+		opacity: 0.4;
+	}
+
+	.today {
+		inset-inline-end: auto;
+		z-index: 2;
+		width: 0;
+		border-left: 3px solid var(--expired);
+	}
+
+	.today span {
+		position: absolute;
+		top: 0;
+		left: -1.6rem;
+		border-radius: 1rem;
+		background: var(--expired);
+		padding: 0.1rem 0.55rem;
+		color: var(--background);
+		font-size: 0.8rem;
+	}
+
+	.dot {
+		position: absolute;
+		z-index: 4;
+		top: 50%;
+		cursor: pointer;
+		border: 3px solid var(--background);
+		border-radius: 1rem;
+		background: var(--foreground);
+		padding: 0.15rem 0.55rem;
+		color: var(--background);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		translate: -50% -50%;
+		transition:
+			scale 0.35s cubic-bezier(0.3, 1.5, 0.6, 1),
+			opacity 0.3s;
+	}
+
+	.dot[aria-pressed="true"] {
+		outline: 3px solid var(--foreground);
+	}
+
+	.dot[aria-pressed="true"]::before {
+		content: "✓ ";
+	}
+
+	.dot.behind {
+		background: var(--expired);
+	}
+
+	.dot.leaving,
+	.dot.entering {
+		opacity: 0;
+		scale: 0.2;
+	}
+
+	#results li {
+		display: grid;
+		grid-template-columns: 7rem 7.5rem 1fr;
+		gap: 0.75rem;
+		border-top: 1px solid var(--border);
+		padding-block: 0.5rem;
+	}
+
+	#results b {
+		font-family: var(--font-mono);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dot {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import type { NodeRelease, ReleaseLine } from "@/lib/node-releases";
+
+	declare global {
+		interface Window {
+			nodeData: {
+				axisEnd: number;
+				axisStart: number;
+				lines: (ReleaseLine & { major: number })[];
+				releases: NodeRelease[];
+			};
+		}
+	}
+
+	const { axisEnd, axisStart, lines, releases } = window.nodeData;
+	const today = new Date().toISOString().slice(0, 10);
+	const position = (date: string) => ((Date.parse(date) - axisStart) / (axisEnd - axisStart)) * 100;
+	const majorOf = (version: string) => Number(version.split(".")[0]);
+	const lineOf = new Map(lines.map((line) => [line.major, line]));
+
+	const newest = new Map<number, string>();
+	const dates = new Map<string, string>();
+	for (const [version, date] of releases) {
+		dates.set(version, date);
+		if (!newest.has(majorOf(version))) newest.set(majorOf(version), version);
+	}
+
+	function phase(major: number) {
+		const line = lineOf.get(major);
+		if (!line || line.end <= today) return "End-of-life";
+		if (line.maintenance && line.maintenance <= today) return "Maintenance";
+		if (line.lts && line.lts <= today) return "LTS";
+		return "Current";
+	}
+
+	/** Order of release, across all lines: the release list is newest first. */
+	const rank = new Map(releases.map(([version], index) => [version, index]));
+	const isExpired = (version: string) => phase(majorOf(version)) === "End-of-life";
+	const isOlder = (version: string) =>
+		[...installed.keys()].some((other) => majorOf(other) === majorOf(version) && rank.get(other)! < rank.get(version)!);
+
+	const INITIAL = ["24.1.0", "24.13.0", "22.12.0", "20.18.0", "18.17.0"];
+	const INITIAL_DEFAULT = "22.12.0";
+	const installed = new Map<string, HTMLButtonElement>();
+	let defaultVersion = INITIAL_DEFAULT;
+
+	const updateAll = document.querySelector<HTMLButtonElement>("#update-all")!;
+	const cleanUp = document.querySelector<HTMLButtonElement>("#clean-up")!;
+	const reset = document.querySelector<HTMLButtonElement>("#reset")!;
+	const summary = document.querySelector<HTMLParagraphElement>("#summary")!;
+
+	function install(version: string) {
+		const track = document.querySelector(`[data-major="${majorOf(version)}"] .track`);
+		if (!track || installed.has(version)) return;
+		const dot = document.createElement("button");
+		dot.type = "button";
+		dot.className = "dot entering";
+		dot.textContent = version;
+		dot.style.left = `${position(dates.get(version)!)}%`;
+		dot.addEventListener("click", () => {
+			defaultVersion = version;
+			refresh(`${version} is the default.`);
+		});
+		track.append(dot);
+		installed.set(version, dot);
+		requestAnimationFrame(() => dot.classList.remove("entering"));
+	}
+
+	function uninstall(version: string) {
+		const dot = installed.get(version)!;
+		installed.delete(version);
+		dot.classList.add("leaving");
+		dot.disabled = true;
+		setTimeout(() => dot.remove(), 350);
+	}
+
+	function updates() {
+		const majors = new Set([...installed.keys()].map(majorOf));
+		return [...majors].map((major) => newest.get(major)!).filter((version) => !installed.has(version));
+	}
+
+	/** The app's rule: older versions of each line and expired lines go, the default never does. */
+	function removable() {
+		return [...installed.keys()].filter(
+			(version) => version !== defaultVersion && (isOlder(version) || isExpired(version)),
+		);
+	}
+
+	function refresh(message = "") {
+		const pending = updates().length;
+		const old = removable().length;
+		updateAll.disabled = pending === 0;
+		updateAll.textContent = `Update All (${pending})`;
+		cleanUp.disabled = old === 0;
+		cleanUp.textContent = `Clean Up (${old})`;
+		for (const [version, dot] of installed) {
+			dot.ariaPressed = String(version === defaultVersion);
+			dot.classList.toggle("behind", isExpired(version));
+			dot.ariaLabel = `Node.js ${version}, ${phase(majorOf(version))}. ${version === defaultVersion ? "Default" : "Make default"}`;
+		}
+		const expired = [...installed.keys()].filter(isExpired).length;
+		summary.textContent =
+			message || `${installed.size} versions installed${expired ? `, ${expired} past end of life` : ", all supported"}`;
+	}
+
+	function start() {
+		for (const version of installed.keys()) uninstall(version);
+		defaultVersion = INITIAL_DEFAULT;
+		for (const version of INITIAL) install(version);
+		reset.hidden = true;
+		refresh();
+	}
+
+	updateAll.addEventListener("click", () => {
+		const pending = updates();
+		const newestOfDefault = [...installed.keys()]
+			.filter((version) => majorOf(version) === majorOf(defaultVersion))
+			.toSorted((a, b) => rank.get(a)! - rank.get(b)!)[0];
+		for (const version of pending) install(version);
+		// The default moves along when it was the version being replaced.
+		const replacement = pending.find((version) => majorOf(version) === majorOf(defaultVersion));
+		if (replacement && newestOfDefault === defaultVersion) defaultVersion = replacement;
+		reset.hidden = false;
+		refresh(`Installed ${pending.join(", ")}.`);
+	});
+
+	cleanUp.addEventListener("click", () => {
+		const old = removable();
+		for (const version of old) uninstall(version);
+		reset.hidden = false;
+		refresh(`Removed ${old.join(", ")}.`);
+	});
+
+	reset.addEventListener("click", start);
+
+	for (const row of document.querySelectorAll<HTMLElement>("[data-major]")) {
+		row.classList.toggle("expired", phase(Number(row.dataset.major)) === "End-of-life");
+	}
+	const todayLine = document.querySelector<HTMLElement>("#today")!;
+	todayLine.style.left = `calc(var(--label) + (100% - var(--label)) * ${position(today) / 100})`;
+
+	const scroller = document.querySelector<HTMLElement>("#scroller")!;
+	scroller.scrollLeft = todayLine.offsetLeft - scroller.clientWidth * 0.7;
+
+	// Release search, by the app's rules: a version, an LTS codename, `lts` or `latest`.
+	const MAX_RESULTS = 8;
+	const search = document.querySelector<HTMLInputElement>("#search")!;
+	const results = document.querySelector<HTMLOListElement>("#results")!;
+
+	function find(query: string): NodeRelease[] {
+		if (query === "" || query === "latest") return releases.slice(0, 1);
+		if (query === "lts")
+			return releases.filter(
+				([version]) =>
+					newest.get(majorOf(version)) === version &&
+					lineOf.get(majorOf(version))?.lts &&
+					phase(majorOf(version)) !== "End-of-life" &&
+					phase(majorOf(version)) !== "Current",
+			);
+		if (/^v?\d+(\.\d+){0,2}\.?$/.test(query)) {
+			const prefix = query.replace(/^v|\.$/g, "");
+			return releases.filter(([version]) => version === prefix || version.startsWith(`${prefix}.`));
+		}
+		return releases.filter(([version]) => lineOf.get(majorOf(version))?.codename?.toLowerCase().startsWith(query));
+	}
+
+	function renderResults() {
+		const found = find(search.value.trim().toLowerCase());
+		document.querySelector("#result-count")!.textContent =
+			found.length === 0
+				? "No release matches."
+				: `${found.length} ${found.length === 1 ? "release" : "releases"}${found.length > MAX_RESULTS ? `, newest ${MAX_RESULTS} shown` : ""}`;
+		results.replaceChildren(
+			...found.slice(0, MAX_RESULTS).map(([version, date, security]) => {
+				const item = document.createElement("li");
+				const name = document.createElement("b");
+				name.textContent = `v${version}`;
+				const released = document.createElement("time");
+				released.textContent = date;
+				const line = lineOf.get(majorOf(version));
+				const note = document.createElement("span");
+				note.className = "text-muted-foreground";
+				note.textContent = [phase(majorOf(version)), line?.codename, security && "security release"]
+					.filter(Boolean)
+					.join(" · ");
+				item.append(name, released, note);
+				return item;
+			}),
+		);
+	}
+
+	search.addEventListener("input", renderResults);
+	document.querySelector("#examples")!.addEventListener("click", (event) => {
+		if (!(event.target instanceof HTMLButtonElement)) return;
+		search.value = event.target.textContent;
+		renderResults();
+	});
+
+	start();
+	renderResults();
+</script>
