@@ -1,0 +1,45 @@
+---
+import { Font } from "astro:assets";
+import { normalizePath } from "@/lib/path";
+import "@/styles/globals.css";
+
+interface Props {
+	description: string;
+	icon?: string;
+	/** Path of the image shown when the page is shared. */
+	image?: string;
+	largeImage?: boolean;
+	title: string;
+}
+
+const { description, icon = "/icon.jpg", image = "/icon.jpg", largeImage = false, title } = Astro.props;
+
+const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content={description} />
+<title>{title}</title>
+<link rel="canonical" href={canonical} />
+<link rel="icon" href={icon} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Almeida" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={new URL(image, Astro.site)} />
+<meta name="twitter:card" content={largeImage ? "summary_large_image" : "summary"} />
+<Font cssVariable="--font-atkinson-next" preload />
+<Font cssVariable="--font-atkinson-mono" />
+<script is:inline>
+	(function () {
+		function applyTheme() {
+			var theme = localStorage.getItem("theme");
+			var isDark = theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+			document.documentElement.classList.toggle("dark", isDark);
+		}
+		applyTheme();
+		document.addEventListener("astro:after-swap", applyTheme);
+	})();
+</script>

@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+import type { Screenshot } from "@/data/projects";
+
+interface Props {
+	class?: string;
+	screenshot: Screenshot;
+	sizes?: string;
+	widths?: number[];
+}
+
+const { class: className, screenshot, ...image } = Astro.props;
+---
+
+<Image alt={screenshot.alt} class:list={["h-auto w-full dark:hidden", className]} src={screenshot.light} {...image} />
+<Image
+	alt={screenshot.alt}
+	class:list={["hidden h-auto w-full dark:block", className]}
+	src={screenshot.dark}
+	{...image}
+/>
