@@ -1,0 +1,611 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+// Speed in metres per second and terror radius in metres, as listed on fogdex.almeidx.dev.
+const killers = [
+	{ name: "The Trapper", radius: 32, speed: 4.6 },
+	{ name: "The Nurse", radius: 32, speed: 3.85 },
+	{ name: "The Huntress", lullaby: 45, radius: 20, speed: 4.4 },
+	{ name: "The Hillbilly", radius: 40, speed: 4.6 },
+	{ name: "The Spirit", radius: 24, speed: 4.4 },
+	{ name: "The Ghost Face", radius: 24, speed: 4.6 },
+];
+
+const questions = [
+	{ href: "https://fogdex.almeidx.dev/?lullaby=true", text: "Who hums a lullaby?" },
+	{ href: "https://fogdex.almeidx.dev/?speed_max=3.99", text: "Who can you outrun?" },
+	{ href: "https://fogdex.almeidx.dev/?tr_max=24", text: "Who gets close before you hear them?" },
+	{ href: "https://fogdex.almeidx.dev/perks/killer", text: "What was that perk?" },
+	{ href: "https://fogdex.almeidx.dev/survivors", text: "Which chapter is she from?" },
+];
+---
+
+<LandingLayout
+	darkOnly
+	description="A filterable Dead by Daylight reference: killer speeds and terror radii, survivors, and every perk with its tier values."
+	page="/fogdex"
+	title="Fogdex: a Dead by Daylight reference"
+>
+	<section class="trial">
+		<canvas
+			aria-label="A foggy map seen from above. You carry the light. Move it with the pointer or the arrow keys."
+			id="trial"
+			tabindex="0"
+		></canvas>
+
+		<div class="overlay">
+			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">
+				You hear them before you see them.
+			</h1>
+			<p class="mt-4 max-w-md text-lg">
+				You carry the light. Somewhere in the fog is a killer, drawn to scale. Get close enough and your heart will let
+				you know.
+			</p>
+		</div>
+
+		<div class="readout">
+			<p aria-live="polite" class="text-lg" id="status">
+				Move the light around.
+			</p>
+			<p class="mt-1 text-muted-foreground tabular-nums" id="facts"></p>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<button class="blood" id="chase" type="button">
+					Let them chase you
+				</button>
+				<button aria-pressed="false" class="ghost" id="sound" type="button">
+					Heartbeat sound
+				</button>
+			</div>
+		</div>
+
+		<fieldset class="killers">
+			<legend class="sr-only">Killer</legend>
+			{killers.map((killer, index) => (
+				<label>
+					<input
+						checked={index === 0}
+						data-lullaby={killer.lullaby}
+						data-radius={killer.radius}
+						data-speed={killer.speed}
+						name="killer"
+						type="radio"
+						value={killer.name}
+					/>
+					{killer.name}
+				</label>
+			))}
+		</fieldset>
+	</section>
+
+	<section class="mx-auto max-w-5xl px-4 py-24 sm:px-6">
+		<h2 class="text-muted-foreground text-xl">Fogdex answers questions like</h2>
+		<ul class="mt-6">
+			{questions.map(({ href, text }) => (
+				<li class="border-b">
+					<ExternalLink class="question" href={href}>
+						{text}
+					</ExternalLink>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="mx-auto grid max-w-5xl gap-x-14 gap-y-10 px-4 pb-24 sm:px-6 md:grid-cols-2">
+		<div>
+			<h2 class="font-bold text-3xl">All of them, side by side</h2>
+			<p class="mt-3 text-lg text-muted-foreground">
+				Every killer's speed, terror radius, height and power in one table you can sort. Press play and hear what their
+				terror radius sounds like.
+			</p>
+		</div>
+		<div>
+			<h2 class="font-bold text-3xl">Every perk, every tier</h2>
+			<p class="mt-3 text-lg text-muted-foreground">
+				What it does, whose it is, and what Haste or Exhausted means this patch. Filter by tag or owner, then send
+				someone the link: it keeps your filters.
+			</p>
+		</div>
+		<p class="md:col-span-2">
+			<ExternalLink class="blood inline-block no-underline" href="https://fogdex.almeidx.dev">Open Fogdex</ExternalLink>
+		</p>
+		<p class="text-muted-foreground text-sm md:col-span-2">
+			Dead by Daylight is a trademark of Behaviour Interactive Inc. Fogdex is a fan project and isn't affiliated with
+			them. In the demo above, you run at 4 m/s and the killers walk at their base speed, without powers.
+		</p>
+	</section>
+</LandingLayout>
+
+<style is:global>
+	body.landing {
+		--background: #0a0a0f;
+		--foreground: #e0e0e8;
+		--muted: #141420;
+		--muted-foreground: #9595aa;
+		--border: #29293f;
+		--accent: #ef4a60;
+	}
+
+	.trial {
+		position: relative;
+		height: calc(100svh - 3.75rem);
+		min-height: 38rem;
+		max-height: 60rem;
+		overflow: hidden;
+	}
+
+	#trial {
+		display: block;
+		width: 100%;
+		height: 100%;
+		cursor: none;
+		touch-action: pan-y;
+	}
+
+	#trial:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+
+	.overlay,
+	.readout {
+		position: absolute;
+		left: clamp(1rem, 4vw, 4rem);
+		pointer-events: none;
+	}
+
+	.overlay {
+		top: clamp(1.5rem, 6vh, 4rem);
+		max-width: 38rem;
+		text-shadow: 0 0 2rem #0a0a0f;
+	}
+
+	.readout {
+		bottom: 2rem;
+	}
+
+	.readout button {
+		pointer-events: auto;
+	}
+
+	.blood,
+	.ghost {
+		cursor: pointer;
+		border: 1px solid transparent;
+		border-radius: 0.3rem;
+		padding: 0.6rem 1.2rem;
+	}
+
+	.blood {
+		background: #c41e3a;
+		color: #fff;
+		font-weight: 700;
+	}
+
+	.blood:hover {
+		background: #d92b48;
+	}
+
+	.ghost {
+		border-color: #45455f;
+		background: rgb(10 10 15 / 60%);
+	}
+
+	.ghost[aria-pressed="true"] {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.killers {
+		position: absolute;
+		right: clamp(1rem, 4vw, 4rem);
+		bottom: 2rem;
+		display: grid;
+		justify-items: end;
+		text-align: right;
+	}
+
+	.killers label {
+		cursor: pointer;
+		padding: 0.25rem 0;
+		color: var(--muted-foreground);
+		font-size: 1.15rem;
+	}
+
+	.killers label:hover,
+	.killers label:has(:checked) {
+		color: #fff;
+	}
+
+	.killers label:has(:checked) {
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 3px;
+		text-underline-offset: 6px;
+	}
+
+	.killers label:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	.killers input {
+		position: absolute;
+		opacity: 0;
+	}
+
+	.question {
+		display: block;
+		padding-block: 1.1rem;
+		font-size: clamp(1.6rem, 5vw, 3rem);
+		font-weight: 300;
+		line-height: 1.15;
+		text-decoration: none;
+	}
+
+	.question:hover {
+		color: var(--accent);
+	}
+
+	@media (width < 48rem) {
+		.killers {
+			position: static;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 1.1rem;
+			padding: 0.75rem 1rem;
+		}
+
+		.trial {
+			height: auto;
+			max-height: none;
+		}
+
+		#trial {
+			height: min(42rem, 82svh);
+		}
+
+		.readout {
+			position: static;
+			padding: 1rem 1rem 0;
+		}
+	}
+</style>
+
+<script>
+	interface Point {
+		x: number;
+		y: number;
+	}
+
+	const SURVIVOR_SPEED = 4;
+	const CATCH_DISTANCE = 1.2;
+	const LIGHT_RADIUS = 9;
+
+	const canvas = document.querySelector<HTMLCanvasElement>("#trial")!;
+	const c = canvas.getContext("2d")!;
+	const status = document.querySelector<HTMLParagraphElement>("#status")!;
+	const chaseButton = document.querySelector<HTMLButtonElement>("#chase")!;
+	const soundButton = document.querySelector<HTMLButtonElement>("#sound")!;
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	// Positions are metres from the middle of the map; `scale` is pixels per metre.
+	let scale = 10;
+	let width = 0;
+	let height = 0;
+	let killer = { lullaby: 0, name: "", radius: 32, speed: 4.6 };
+	let home: Point = { x: 0, y: 0 };
+	let hunter: Point = { x: 0, y: 0 };
+	let survivor: Point = { x: -30, y: 6 };
+	let goal: Point = survivor;
+	const keys = new Set<string>();
+
+	let chasing = false;
+	let chaseStarted = 0;
+	/** 0 to 1 over one heartbeat. */
+	let beat = 0;
+	let audio: AudioContext | null = null;
+
+	const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+	function moveTowards(from: Point, to: Point, step: number): Point {
+		const total = distance(from, to);
+		if (total <= step) return to;
+		return { x: from.x + ((to.x - from.x) * step) / total, y: from.y + ((to.y - from.y) * step) / total };
+	}
+
+	/** Soft blobs that drift across the map; one sprite is drawn many times. */
+	const sprite = document.createElement("canvas");
+	sprite.width = sprite.height = 256;
+	const spriteContext = sprite.getContext("2d")!;
+	const puff = spriteContext.createRadialGradient(128, 128, 0, 128, 128, 128);
+	puff.addColorStop(0, "rgb(130 140 175 / 22%)");
+	puff.addColorStop(0.6, "rgb(110 120 155 / 8%)");
+	puff.addColorStop(1, "rgb(110 120 155 / 0%)");
+	spriteContext.fillStyle = puff;
+	spriteContext.fillRect(0, 0, 256, 256);
+
+	const fog = Array.from({ length: 34 }, () => ({
+		drift: 4 + Math.random() * 12,
+		size: 260 + Math.random() * 420,
+		x: Math.random(),
+		y: Math.random(),
+	}));
+	const trees = Array.from({ length: 300 }, () => ({
+		size: 0.5 + Math.random() * 1.1,
+		x: (Math.random() - 0.5) * 150,
+		y: (Math.random() - 0.5) * 110,
+	}));
+
+	function layout() {
+		const ratio = Math.min(devicePixelRatio, 2);
+		width = canvas.clientWidth;
+		height = canvas.clientHeight;
+		canvas.width = width * ratio;
+		canvas.height = height * ratio;
+		c.setTransform(ratio, 0, 0, ratio, 0, 0);
+		scale = Math.max(Math.min(width, height * 1.5) / 104, 4.5);
+		home = width < 768 ? { x: 0, y: (height * 0.22) / scale } : { x: (width * 0.16) / scale, y: 0 };
+		if (!chasing) hunter = home;
+		wake();
+	}
+
+	const toScreen = (point: Point): Point => ({ x: width / 2 + point.x * scale, y: height / 2 + point.y * scale });
+
+	function clamp(point: Point): Point {
+		const maxX = width / 2 / scale - 1;
+		const maxY = height / 2 / scale - 1;
+		return { x: Math.max(-maxX, Math.min(maxX, point.x)), y: Math.max(-maxY, Math.min(maxY, point.y)) };
+	}
+
+	function circle(center: Point, radius: number) {
+		c.beginPath();
+		c.arc(center.x, center.y, radius, 0, Math.PI * 2);
+	}
+
+	function draw(fear: number) {
+		const at = toScreen(survivor);
+		const from = toScreen(hunter);
+		const thump = Math.max(0, 1 - beat * 3) * fear;
+
+		c.fillStyle = "#0b0c13";
+		c.fillRect(0, 0, width, height);
+
+		// The rings are to scale: this many metres around the killer.
+		const ring = c.createRadialGradient(from.x, from.y, 0, from.x, from.y, killer.radius * scale);
+		ring.addColorStop(0, `rgb(196 30 58 / ${0.36 + thump * 0.25})`);
+		ring.addColorStop(1, "rgb(196 30 58 / 3%)");
+		c.fillStyle = ring;
+		circle(from, killer.radius * scale);
+		c.fill();
+		c.strokeStyle = `rgb(239 74 96 / ${0.5 + thump * 0.5})`;
+		c.lineWidth = 1.5;
+		c.stroke();
+		if (killer.lullaby) {
+			c.setLineDash([3, 9]);
+			c.strokeStyle = "rgb(140 182 234 / 75%)";
+			circle(from, killer.lullaby * scale);
+			c.stroke();
+			c.setLineDash([]);
+		}
+
+		c.fillStyle = "rgb(120 125 160 / 4%)";
+		for (const tree of trees) {
+			circle(toScreen(tree), tree.size * scale);
+			c.fill();
+		}
+
+		for (const { drift, size, x, y } of fog) {
+			c.drawImage(sprite, x * (width + size) - size, y * (height + size) - size / 1.3 + drift, size, size * 0.7);
+		}
+
+		// The light shows the ground, the trees, and whoever is standing in it.
+		const light = LIGHT_RADIUS * scale * (1 - thump * 0.08);
+		c.save();
+		circle(at, light);
+		c.clip();
+		const glow = c.createRadialGradient(at.x, at.y, 0, at.x, at.y, light);
+		glow.addColorStop(0, "rgb(255 214 140 / 70%)");
+		glow.addColorStop(0.35, "rgb(212 160 23 / 28%)");
+		glow.addColorStop(1, "rgb(212 160 23 / 0%)");
+		c.fillStyle = glow;
+		c.fillRect(at.x - light, at.y - light, light * 2, light * 2);
+		for (const tree of trees) {
+			const spot = toScreen(tree);
+			const away = Math.hypot(spot.x - at.x, spot.y - at.y);
+			if (away > light) continue;
+			c.fillStyle = `rgb(8 8 12 / ${Math.min(0.95, 1.8 * (1 - away / light))})`;
+			circle(spot, tree.size * scale);
+			c.fill();
+		}
+		const closeness = 1 - distance(survivor, hunter) / LIGHT_RADIUS;
+		if (closeness > 0) {
+			c.fillStyle = `rgb(0 0 0 / ${closeness * 1.6})`;
+			c.beginPath();
+			c.ellipse(from.x, from.y, scale * 1.5, scale * 1.05, 0, 0, Math.PI * 2);
+			c.fill();
+			c.fillStyle = `rgb(255 60 80 / ${closeness * 1.6})`;
+			circle({ x: from.x - scale * 0.4, y: from.y - scale * 0.1 }, Math.max(1.5, scale * 0.16));
+			c.fill();
+			circle({ x: from.x + scale * 0.4, y: from.y - scale * 0.1 }, Math.max(1.5, scale * 0.16));
+			c.fill();
+		}
+		c.restore();
+
+		c.fillStyle = "#ffe7b3";
+		circle(at, 3.5);
+		c.fill();
+
+		if (fear > 0) {
+			const edge = c.createRadialGradient(
+				width / 2,
+				height / 2,
+				Math.min(width, height) * 0.3,
+				width / 2,
+				height / 2,
+				Math.max(width, height) * 0.65,
+			);
+			edge.addColorStop(0, "rgb(120 0 20 / 0%)");
+			edge.addColorStop(1, `rgb(150 0 28 / ${fear * 0.28 + thump * 0.4})`);
+			c.fillStyle = edge;
+			c.fillRect(0, 0, width, height);
+		}
+	}
+
+	function thumpSound(volume: number) {
+		if (!audio) return;
+		for (const [delay, level] of [
+			[0, 1],
+			[0.17, 0.65],
+		] as const) {
+			const start = audio.currentTime + delay;
+			const oscillator = audio.createOscillator();
+			const gain = audio.createGain();
+			oscillator.frequency.setValueAtTime(72, start);
+			oscillator.frequency.exponentialRampToValueAtTime(38, start + 0.12);
+			gain.gain.setValueAtTime(volume * level, start);
+			gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+			oscillator.connect(gain).connect(audio.destination);
+			oscillator.start(start);
+			oscillator.stop(start + 0.2);
+		}
+	}
+
+	function say(text: string) {
+		if (status.textContent !== text) status.textContent = text;
+	}
+
+	function endChase(message: string) {
+		chasing = false;
+		chaseButton.textContent = "Try again";
+		hunter = home;
+		say(message);
+	}
+
+	function update(elapsed: number, now: number) {
+		const step = { x: 0, y: 0 };
+		if (keys.has("ArrowLeft")) step.x -= 1;
+		if (keys.has("ArrowRight")) step.x += 1;
+		if (keys.has("ArrowUp")) step.y -= 1;
+		if (keys.has("ArrowDown")) step.y += 1;
+		if (step.x || step.y) goal = { x: survivor.x + step.x * 5, y: survivor.y + step.y * 5 };
+		goal = clamp(goal);
+		// Free to look around, but in a chase you're a survivor and run like one.
+		survivor = moveTowards(survivor, goal, (chasing ? SURVIVOR_SPEED : step.x || step.y ? 16 : 400) * elapsed);
+
+		if (chasing) {
+			hunter = moveTowards(hunter, survivor, killer.speed * elapsed);
+			const lasted = ((now - chaseStarted) / 1000).toFixed(1);
+			if (distance(hunter, survivor) < CATCH_DISTANCE) {
+				endChase(`${killer.name} got you after ${lasted} seconds.`);
+			} else {
+				say(killer.speed < SURVIVOR_SPEED ? "Keep moving. On foot, she's slower than you." : "Run!");
+			}
+		}
+
+		const away = distance(survivor, hunter);
+		const fear = Math.max(0, Math.min(1, (1 - away / killer.radius) * 1.15 + 0.08));
+		if (away < killer.radius) {
+			const previous = beat;
+			beat = (beat + elapsed * (0.9 + fear * 1.9)) % 1;
+			if (beat < previous) thumpSound(0.15 + fear * 0.6);
+		} else {
+			beat = 1;
+		}
+
+		if (!chasing && chaseButton.textContent !== "Try again") {
+			if (away < 3) say("Too close.");
+			else if (away < killer.radius) say(`${Math.round(away)} metres away. That's your heart.`);
+			else if (killer.lullaby && away < killer.lullaby) say("No heartbeat yet, but someone is humming.");
+			else say(`${Math.round(away)} metres away. You can't hear a thing.`);
+		}
+
+		if (!reducedMotion) {
+			for (const puffOfFog of fog) puffOfFog.x = (puffOfFog.x + (puffOfFog.drift * elapsed) / width) % 1;
+		}
+		return away < killer.radius ? fear : 0;
+	}
+
+	let frame = 0;
+	let visible = true;
+	let last = 0;
+
+	function tick(now: number) {
+		frame = 0;
+		const elapsed = Math.min((now - last) / 1000, 0.05);
+		last = now;
+		draw(update(elapsed, now));
+		wake();
+	}
+
+	function wake() {
+		if (visible) frame ||= requestAnimationFrame(tick);
+	}
+
+	function pickKiller() {
+		const { dataset, value } = document.querySelector<HTMLInputElement>('[name="killer"]:checked')!;
+		killer = {
+			lullaby: Number(dataset.lullaby ?? 0),
+			name: value,
+			radius: Number(dataset.radius),
+			speed: Number(dataset.speed),
+		};
+		chasing = false;
+		hunter = home;
+		chaseButton.textContent = "Let them chase you";
+		document.querySelector("#facts")!.textContent =
+			`${killer.speed} m/s, ${killer.radius} m terror radius${killer.lullaby ? `, ${killer.lullaby} m lullaby` : ""}. ` +
+			`From the edge, you have ${(killer.radius / killer.speed).toFixed(1)} seconds.`;
+	}
+
+	canvas.addEventListener("pointermove", (event) => {
+		const bounds = canvas.getBoundingClientRect();
+		goal = {
+			x: (event.clientX - bounds.left - width / 2) / scale,
+			y: (event.clientY - bounds.top - height / 2) / scale,
+		};
+		if (!chasing) chaseButton.textContent = "Let them chase you";
+	});
+	canvas.addEventListener("keydown", (event) => {
+		if (!event.key.startsWith("Arrow")) return;
+		event.preventDefault();
+		keys.add(event.key);
+		if (!chasing) chaseButton.textContent = "Let them chase you";
+	});
+	canvas.addEventListener("keyup", (event) => keys.delete(event.key));
+	canvas.addEventListener("blur", () => keys.clear());
+
+	for (const input of document.querySelectorAll('[name="killer"]')) input.addEventListener("change", pickKiller);
+
+	chaseButton.addEventListener("click", () => {
+		if (chasing) {
+			endChase("They lost you.");
+			return;
+		}
+		// Start on the edge of the terror radius, or as near to it as the map allows.
+		hunter = home;
+		survivor = goal = clamp({ x: home.x - killer.radius * 0.8, y: home.y - killer.radius * 0.6 });
+		chasing = true;
+		chaseStarted = performance.now();
+		chaseButton.textContent = "Give up";
+		canvas.focus({ preventScroll: true });
+	});
+
+	soundButton.addEventListener("click", () => {
+		if (audio) {
+			void audio.close();
+			audio = null;
+		} else {
+			audio = new AudioContext();
+		}
+		soundButton.ariaPressed = String(audio !== null);
+	});
+
+	pickKiller();
+	new ResizeObserver(layout).observe(canvas);
+	new IntersectionObserver(([entry]) => {
+		visible = entry!.isIntersecting;
+		last = performance.now();
+		wake();
+	}).observe(canvas);
+</script>
