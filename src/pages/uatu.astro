@@ -1,0 +1,472 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Install from "@/components/install.astro";
+import ReleaseLine from "@/components/release-line.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const crontab = `# Paste your own
+0 2 * * * /usr/local/bin/backup
+*/30 8-18 * * 1-5 php /srv/shop/sync.php
+15 6 * * * cd /srv/app && ./cleanup.sh | tee cleanup.log`;
+
+/** What this run loses when a part of Uatu breaks. The job is never on the list. */
+const faults = [
+	{ id: "config", label: "Garble the config", loss: "No alerts. History is still kept on this machine." },
+	{ id: "database", label: "Take away the database", loss: "No history, captured output or alerts for this run." },
+	{ id: "disk", label: "Fill the disk", loss: "No captured output for this run." },
+	{ id: "network", label: "Cut the network", loss: "The alert waits. uatu flush keeps trying for up to 7 days." },
+];
+
+const events = [
+	["failure", "It exited with an error, or timed out."],
+	["recovery", "It works again, after failing."],
+	["stale", "It started and never reported back: a crash, a power cut."],
+	["long_run", "It's still going, and by now it should have finished."],
+];
+
+const hours = Array.from({ length: 24 }, (_, hour) => hour);
+---
+
+<LandingLayout
+	description="Wrap your cron jobs with one command and get history, captured output and alerts by Discord or email. The job still runs if Uatu breaks."
+	page="/uatu"
+	title="Uatu: keep an eye on your cron jobs"
+>
+	<section class="px-4 pt-8 sm:px-6 sm:pt-12">
+		<div class="mx-auto max-w-4xl text-center">
+			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">Cron runs it. Who's watching?</h1>
+			<p class="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+				Uatu wraps the jobs you already have. It keeps their history and their output, and tells you when one fails.
+				Cron stays in charge.
+			</p>
+		</div>
+
+		<svg
+			aria-labelledby="eye-title"
+			class="eye mx-auto block w-full max-w-6xl"
+			id="eye"
+			role="img"
+			viewBox="-500 -245 1000 490"
+		>
+			<title id="eye-title">A clock face inside an eye, with a mark for every time the jobs below run</title>
+			<defs>
+				<clipPath id="lids">
+					<path d="M-490 0 Q0 -440 490 0 Q0 440 -490 0Z"></path>
+				</clipPath>
+			</defs>
+			<path class="white" d="M-490 0 Q0 -440 490 0 Q0 440 -490 0Z"></path>
+			<g clip-path="url(#lids)">
+				<g id="iris">
+					<circle class="iris" r="205"></circle>
+					{hours.map((hour) => (
+						<g transform={`rotate(${hour * 15})`}>
+							<line class="tick" x1="0" x2="0" y1={hour % 6 ? -198 : -192} y2="-204"></line>
+							{hour % 6 === 0 && (
+								<text class="hour" text-anchor="middle" transform={`translate(0 -174) rotate(${-hour * 15})`} y="5">
+									{hour}
+								</text>
+							)}
+						</g>
+					))}
+					<g id="runs"></g>
+					<circle class="pupil" r="52"></circle>
+					<g id="hand">
+						<path class="hand" d="M0 0 V-204"></path>
+						<circle class="now" cy="-204" r="9"></circle>
+					</g>
+					<circle class="glint" cx="18" cy="-18" r="9"></circle>
+				</g>
+			</g>
+		</svg>
+	</section>
+
+	<section class="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+		<div class="grid gap-6 lg:grid-cols-2">
+			<div class="min-w-0">
+				<label class="font-bold text-xl" for="crontab">
+					Your crontab
+				</label>
+				<textarea
+					autocapitalize="off"
+					autocomplete="off"
+					class="sheet mt-3"
+					id="crontab"
+					rows="7"
+					spellcheck="false"
+					wrap="off"
+					>{crontab}</textarea>
+			</div>
+			<div class="min-w-0">
+				<div class="flex items-baseline justify-between">
+					<h2 class="font-bold text-xl">The same crontab, watched</h2>
+					<button class="cursor-pointer underline decoration-accent underline-offset-4" id="copy" type="button">
+						Copy
+					</button>
+				</div>
+				<pre class="sheet mt-3" id="wrapped" tabindex="0"></pre>
+			</div>
+		</div>
+		<ul aria-live="polite" class="mt-5 flex flex-wrap gap-x-8 gap-y-2" id="jobs"></ul>
+		<p class="mt-4 text-muted-foreground text-sm">
+			Nothing you type here leaves the page. Check the lines before you save them.
+		</p>
+	</section>
+
+	<section class="night">
+		<div class="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+			<div>
+				<h2 class="font-extrabold text-4xl sm:text-5xl">Go on, break it.</h2>
+				<p class="mt-4 max-w-lg text-lg opacity-80">
+					A wrapper that can stop your backup is worse than no wrapper. So whatever happens to Uatu, the job runs as if
+					Uatu weren't there.
+				</p>
+				<div class="mt-8 space-y-3" id="faults">
+					{faults.map(({ id, label, loss }) => (
+						<label class="fault">
+							<input data-loss={loss} type="checkbox" value={id} />
+							{label}
+						</label>
+					))}
+				</div>
+			</div>
+
+			<div aria-live="polite" class="self-center">
+				<p class="font-mono text-lg opacity-80">nightly-backup</p>
+				<p class="still-runs">The job ran.</p>
+				<p class="mt-2 text-lg">Cron got every byte of its output, and its own exit code.</p>
+				<ul class="mt-6 space-y-2" id="losses"></ul>
+			</div>
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+		<div class="grid gap-x-16 gap-y-10 lg:grid-cols-[2fr_3fr]">
+			<div>
+				<h2 class="font-extrabold text-4xl">It speaks up when it matters</h2>
+				<p class="mt-4 text-lg text-muted-foreground">
+					On Discord or by email, right away or in a daily digest. Passwords and anything else you list are taken out
+					before it stores or sends a thing.
+				</p>
+			</div>
+			<dl>
+				{events.map(([name, text]) => (
+					<div class="grid gap-x-6 border-t py-3 sm:grid-cols-[9rem_1fr]">
+						<dt class="font-mono text-accent">{name}</dt>
+						<dd class="text-lg">{text}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+
+		<div class="mt-20 max-w-3xl">
+			<h2 class="font-extrabold text-4xl">What it can't see</h2>
+			<p class="mt-4 text-lg text-muted-foreground">
+				Uatu watches runs that start. If cron itself is dead, the machine is off, or a typo in your crontab keeps a job
+				from starting at all, Uatu has nothing to report, and you won't hear from it.
+			</p>
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-6xl scroll-mt-8 px-4 pb-24 sm:px-6" id="install">
+		<div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+			<h2 class="font-extrabold text-4xl">Install Uatu</h2>
+			<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/uatu" />
+		</div>
+		<Install deb="Debian, Ubuntu" name="uatu" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora">
+			<p class="mt-1 text-muted-foreground">
+				For x86_64 and aarch64. Run <code class="font-mono">uatu config wizard</code> to set up alerts; history works
+				without it. The <ExternalLink href="https://github.com/almeidx/uatu#readme">README</ExternalLink> has the rest.
+			</p>
+		</Install>
+	</section>
+</LandingLayout>
+
+<style is:global>
+	body.landing {
+		--background: light-dark(#f1edfd, #0f0a1f);
+		--foreground: light-dark(#1d1238, #ece6ff);
+		--muted: light-dark(#e4dcfb, #1b1433);
+		--muted-foreground: light-dark(#5d5080, #a99dcb);
+		--border: light-dark(#cbbdf0, #382b5e);
+		--accent: light-dark(#6a37f0, #b394ff);
+		--amber: #ffb43c;
+	}
+
+	.white {
+		fill: light-dark(#fff, #221a40);
+	}
+
+	.iris {
+		fill: light-dark(#6a37f0, #5a2ee0);
+	}
+
+	.tick {
+		stroke: #fff;
+		stroke-width: 2.5;
+	}
+
+	.hour {
+		fill: #fff;
+		font-size: 17px;
+		font-weight: 600;
+	}
+
+	.orbit {
+		fill: none;
+		stroke: rgb(255 255 255 / 22%);
+	}
+
+	.run {
+		fill: #fff;
+	}
+
+	.run.off-today {
+		opacity: 0.35;
+	}
+
+	.pupil {
+		fill: #0f0a1f;
+	}
+
+	.hand {
+		stroke: var(--amber);
+		stroke-linecap: round;
+		stroke-width: 3;
+	}
+
+	.now {
+		fill: var(--amber);
+	}
+
+	.glint {
+		fill: #fff;
+	}
+
+	.sheet {
+		display: block;
+		width: 100%;
+		min-height: 14rem;
+		overflow: auto;
+		border: 1px solid var(--border);
+		border-radius: 0.6rem;
+		background: var(--muted);
+		padding: 1rem 1.1rem;
+		font-family: var(--font-mono);
+		font-size: 0.9rem;
+		line-height: 1.8;
+		white-space: pre;
+	}
+
+	#wrapped mark {
+		background: color-mix(in srgb, var(--accent) 26%, transparent);
+		border-radius: 0.2em;
+		color: inherit;
+	}
+
+	#wrapped .bad {
+		color: light-dark(#b3192b, #ff8a98);
+	}
+
+	.night {
+		background: #1d1238;
+		color: #f1edfd;
+	}
+
+	.fault {
+		display: flex;
+		width: fit-content;
+		align-items: center;
+		gap: 0.9rem;
+		cursor: pointer;
+		font-size: 1.25rem;
+	}
+
+	.fault input {
+		position: relative;
+		width: 3.4rem;
+		height: 1.8rem;
+		appearance: none;
+		cursor: pointer;
+		border-radius: 1rem;
+		background: #4b3a7c;
+		transition: background 0.15s;
+	}
+
+	.fault input::before {
+		position: absolute;
+		inset: 0.2rem auto 0.2rem 0.2rem;
+		width: 1.4rem;
+		border-radius: 50%;
+		background: #fff;
+		content: "";
+		transition: translate 0.15s;
+	}
+
+	.fault input:checked {
+		background: #e5484d;
+	}
+
+	.fault input:checked::before {
+		translate: 1.6rem 0;
+	}
+
+	.fault input:focus-visible {
+		outline: 3px solid var(--amber);
+		outline-offset: 3px;
+	}
+
+	.still-runs {
+		font-size: clamp(3rem, 9vw, 5.5rem);
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1.05;
+	}
+
+	#losses li {
+		border-left: 4px solid var(--amber);
+		padding-left: 0.9rem;
+	}
+</style>
+
+<script>
+	import { type CronJob, parseCrontab, type Schedule } from "@/lib/crontab";
+
+	const SVG = "http://www.w3.org/2000/svg";
+	const DAY_MINUTES = 24 * 60;
+	const FIRST_ORBIT = 78;
+	const LAST_ORBIT = 150;
+
+	const input = document.querySelector<HTMLTextAreaElement>("#crontab")!;
+	const wrapped = document.querySelector<HTMLPreElement>("#wrapped")!;
+	const jobList = document.querySelector<HTMLUListElement>("#jobs")!;
+	const runs = document.querySelector<SVGGElement>("#runs")!;
+	const eye = document.querySelector<SVGSVGElement>("#eye")!;
+	const iris = document.querySelector<SVGGElement>("#iris")!;
+
+	function nextRun({ minutes, runsOn }: Schedule, now: Date): Date | undefined {
+		const minuteNow = now.getHours() * 60 + now.getMinutes();
+		// Four years and a bit, so that 29 February is found too.
+		for (let offset = 0; offset < 1500; offset++) {
+			const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+			if (!runsOn(day)) continue;
+			const minute = offset === 0 ? minutes.find((candidate) => candidate > minuteNow) : minutes[0];
+			if (minute !== undefined) return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute);
+		}
+		return undefined;
+	}
+
+	const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+	function describeNext(job: CronJob, now: Date) {
+		if (!job.schedule) return "runs at boot";
+		const next = nextRun(job.schedule, now);
+		if (!next) return "never runs";
+		const minutes = Math.ceil((next.getTime() - now.getTime()) / 60_000);
+		if (minutes < 60) return `runs ${relative.format(minutes, "minute")}`;
+		if (minutes < DAY_MINUTES) return `runs ${relative.format(Math.round(minutes / 60), "hour")}`;
+		return `runs ${relative.format(Math.round(minutes / DAY_MINUTES), "day")}`;
+	}
+
+	function drawRuns(jobs: CronJob[], now: Date) {
+		const gap = Math.min(18, (LAST_ORBIT - FIRST_ORBIT) / Math.max(jobs.length - 1, 1));
+		runs.replaceChildren(
+			...jobs.flatMap(({ schedule }, index) => {
+				if (!schedule) return [];
+				const radius = LAST_ORBIT - index * gap;
+				const orbit = document.createElementNS(SVG, "circle");
+				orbit.setAttribute("class", "orbit");
+				orbit.setAttribute("r", String(radius));
+				const today = schedule.runsOn(now);
+				// Past one mark every five minutes they'd merge into a ring anyway.
+				const shown = schedule.minutes.filter((_, position, all) => all.length <= 288 || position % 5 === 0);
+				const size = shown.length > 100 ? 1.8 : shown.length > 30 ? 3.5 : 6;
+				const marks = shown.map((minute) => {
+					const angle = (minute / DAY_MINUTES) * Math.PI * 2;
+					const mark = document.createElementNS(SVG, "circle");
+					mark.setAttribute("class", today ? "run" : "run off-today");
+					mark.setAttribute("cx", (Math.sin(angle) * radius).toFixed(1));
+					mark.setAttribute("cy", (-Math.cos(angle) * radius).toFixed(1));
+					mark.setAttribute("r", String(size));
+					return mark;
+				});
+				return [orbit, ...marks];
+			}),
+		);
+	}
+
+	function render() {
+		const now = new Date();
+		const lines = parseCrontab(input.value);
+		const jobs = lines.flatMap((line) => ("job" in line ? [line.job] : []));
+
+		wrapped.replaceChildren(
+			...lines.flatMap((line): (Node | string)[] => {
+				if ("job" in line) {
+					const { wrapped: text } = line.job;
+					const from = text.indexOf("/usr/bin/uatu");
+					const to = text.indexOf(" -- ") + 4;
+					const added = document.createElement("mark");
+					added.textContent = text.slice(from, to);
+					return [text.slice(0, from), added, `${text.slice(to)}\n`];
+				}
+				if ("error" in line) {
+					const problem = document.createElement("span");
+					problem.className = "bad";
+					problem.textContent = `# ${line.error}\n`;
+					return [problem, `${line.text}\n`];
+				}
+				return [`${line.text}\n`];
+			}),
+		);
+		if (jobs.length > 0) {
+			const flush = document.createElement("mark");
+			flush.textContent = "*/10 * * * * /usr/bin/uatu flush";
+			wrapped.append(flush);
+		}
+
+		jobList.replaceChildren(
+			...jobs.map((job) => {
+				const item = document.createElement("li");
+				const name = document.createElement("b");
+				name.textContent = job.name;
+				item.append(name, ` ${describeNext(job, now)}`);
+				return item;
+			}),
+		);
+		drawRuns(jobs, now);
+		const minute = now.getHours() * 60 + now.getMinutes();
+		document.querySelector("#hand")!.setAttribute("transform", `rotate(${(minute / DAY_MINUTES) * 360})`);
+	}
+
+	input.addEventListener("input", render);
+	document.querySelector("#copy")!.addEventListener("click", async (event) => {
+		await navigator.clipboard.writeText(`${wrapped.textContent.trimEnd()}\n`);
+		(event.target as HTMLElement).textContent = "Copied";
+	});
+
+	// It watches the pointer.
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		document.addEventListener("pointermove", ({ clientX, clientY }) => {
+			const bounds = eye.getBoundingClientRect();
+			const x = clientX - (bounds.left + bounds.width / 2);
+			const y = clientY - (bounds.top + bounds.height / 2);
+			const reach = Math.min(1, Math.hypot(x, y) / 500);
+			const angle = Math.atan2(y, x);
+			iris.setAttribute("transform", `translate(${Math.cos(angle) * reach * 95} ${Math.sin(angle) * reach * 22})`);
+		});
+	}
+
+	const losses = document.querySelector<HTMLUListElement>("#losses")!;
+	document.querySelector("#faults")!.addEventListener("change", () => {
+		losses.replaceChildren(
+			...[...document.querySelectorAll<HTMLInputElement>("#faults :checked")].map((fault) => {
+				const item = document.createElement("li");
+				item.textContent = fault.dataset.loss!;
+				return item;
+			}),
+		);
+	});
+
+	render();
+	setInterval(render, 60_000);
+</script>

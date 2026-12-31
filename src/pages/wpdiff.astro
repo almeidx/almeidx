@@ -1,0 +1,504 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Install from "@/components/install.astro";
+import ReleaseLine from "@/components/release-line.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const steps = ["Find the edits", "Set them aside", "Get 2.5.0", "Put them back", "Swap"];
+
+const outcomes = [
+	{ label: "The edits still fit", value: "clean" },
+	{ label: "The code around them moved", value: "fuzzy" },
+	{ label: "Upstream rewrote those lines", value: "failed" },
+];
+
+const commands = [
+	{ command: "wpdiff akismet", text: "See what's different in one plugin." },
+	{ command: "wpdiff summary --all", text: "Check every plugin on the site." },
+	{ command: "wpdiff export akismet -o my.patch", text: "Take the edits with you as a patch." },
+	{ command: "wpdiff upgrade akismet --dry-run", text: "Find out how an upgrade would go, and change nothing." },
+	{ command: "wpdiff --all --json", text: "Feed it to a script." },
+];
+---
+
+<LandingLayout
+	description="Find out what was changed in your WordPress plugins, and upgrade them without losing the changes."
+	page="/wpdiff"
+	title="wpdiff: upgrade WordPress plugins, keep your edits"
+>
+	<section class="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 sm:pt-14">
+		<div class="grid items-end gap-x-14 gap-y-5 lg:grid-cols-[3fr_2fr]">
+			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">Somebody edited the plugin.</h1>
+			<p class="text-lg text-muted-foreground sm:text-xl">
+				Now there's a security release, and pressing <b class="text-foreground">Update</b> would wipe the edit. wpdiff
+				lifts it out, upgrades the plugin, and puts it back.
+			</p>
+		</div>
+
+		<div class="mt-10">
+			<ol class="steps">
+				{steps.map((step, index) => (
+					<li>
+						<button data-step={index} type="button">
+							{step}
+						</button>
+					</li>
+				))}
+			</ol>
+
+			<div class="mt-4 flex flex-wrap items-center gap-3">
+				<button class="next" id="next" type="button">
+					Next step
+				</button>
+				<span class="flex items-center gap-2" hidden id="answer">
+					Replace it?
+					<button class="next" id="yes" type="button">
+						y
+					</button>
+					<button class="next no" id="no" type="button">
+						N
+					</button>
+				</span>
+				<button
+					class="mr-auto cursor-pointer underline decoration-accent underline-offset-4"
+					id="restart"
+					type="button"
+				>
+					Start over
+				</button>
+				<label class="text-sm">
+					What if
+					<select class="ml-1 rounded border bg-background px-2 py-1.5" id="outcome">
+						{outcomes.map(({ label, value }) => (
+							<option value={value}>{label}</option>
+						))}
+					</select>
+				</label>
+			</div>
+
+			<div class="desk mt-5">
+				<article class="paper" id="live">
+					<header>
+						<b>Your site</b>
+						<span id="live-version">2.3.0</span>
+					</header>
+					<div class="code-lines"></div>
+				</article>
+				<article class="paper patch" id="patch">
+					<header>
+						<b>The edits</b>
+						<span>2 lines</span>
+					</header>
+					<div class="code-lines"></div>
+				</article>
+				<article class="paper" id="staging">
+					<header>
+						<b>Staging copy</b>
+						<span>2.5.0</span>
+					</header>
+					<div class="code-lines"></div>
+				</article>
+			</div>
+
+			<div class="terminal mt-5">
+				<pre aria-live="polite" id="terminal" tabindex="0"></pre>
+			</div>
+		</div>
+	</section>
+
+	<section class="border-y bg-muted">
+		<div class="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-4 py-20 sm:px-6 md:grid-cols-3">
+			<div>
+				<h2 class="font-bold text-2xl">You say when</h2>
+				<p class="mt-2 text-lg text-muted-foreground">
+					All the work happens on a copy. Your site isn't touched until you answer <code class="font-mono">y</code>, and
+					it asks even when everything fits.
+				</p>
+			</div>
+			<div>
+				<h2 class="font-bold text-2xl">There's a way back</h2>
+				<p class="mt-2 text-lg text-muted-foreground">
+					The old plugin is zipped before it's replaced. Edits that didn't fit are saved as a patch and a list of
+					rejects.
+				</p>
+			</div>
+			<div>
+				<h2 class="font-bold text-2xl">Real differences only</h2>
+				<p class="mt-2 text-lg text-muted-foreground">
+					It compares against the same version on wordpress.org, and leaves out minified files, images and vendor
+					folders unless you ask.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
+		<h2 class="font-extrabold text-4xl">Or just look</h2>
+		<dl class="mt-8">
+			{commands.map(({ command, text }) => (
+				<div class="grid gap-x-10 gap-y-1 border-t py-4 md:grid-cols-[3fr_2fr]">
+					<dt class="overflow-x-auto font-mono text-lg">
+						<span class="text-accent">$</span> {command}
+					</dt>
+					<dd class="text-lg text-muted-foreground">{text}</dd>
+				</div>
+			))}
+		</dl>
+		<p class="mt-8 text-lg">
+			No shell access? <a href="/diff">Diff</a> compares two published versions of a plugin in your browser.
+		</p>
+	</section>
+
+	<section class="mx-auto max-w-5xl scroll-mt-8 px-4 pb-24 sm:px-6" id="install">
+		<div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
+			<h2 class="font-extrabold text-4xl">Install wpdiff</h2>
+			<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/wpdiff" />
+		</div>
+		<Install deb="Debian, Ubuntu" name="wpdiff" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora">
+			<p class="mt-1 text-muted-foreground">
+				One binary, for x86_64 and aarch64. There's also{" "}
+				<ExternalLink href="https://github.com/almeidx/wpdiff/releases/latest">a plain download</ExternalLink> for
+				servers where you can't add a repository.
+			</p>
+		</Install>
+	</section>
+</LandingLayout>
+
+<style is:global>
+	body.landing {
+		--background: light-dark(#f0f0f1, #101517);
+		--foreground: light-dark(#1d2327, #f0f0f1);
+		--muted: light-dark(#fff, #1d2327);
+		--muted-foreground: light-dark(#50575e, #a7aaad);
+		--border: light-dark(#c3c4c7, #3c434a);
+		--accent: light-dark(#2271b1, #72aee6);
+		--edit: light-dark(#0a7a3e, #5fe08a);
+		--trouble: light-dark(#b32d2e, #ff8b8b);
+	}
+
+	.steps {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		counter-reset: step;
+	}
+
+	.steps li {
+		counter-increment: step;
+	}
+
+	.steps button {
+		cursor: pointer;
+		border-bottom: 3px solid transparent;
+		padding-block: 0.35rem;
+		color: var(--muted-foreground);
+	}
+
+	.steps button::before {
+		content: counter(step) ". ";
+	}
+
+	.steps button[aria-current="step"] {
+		border-color: var(--accent);
+		color: var(--foreground);
+		font-weight: 700;
+	}
+
+	.desk {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, 0.8fr) 1fr;
+		align-items: start;
+		gap: 1.25rem;
+	}
+
+	.paper {
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: 0.4rem;
+		background: var(--muted);
+		transition:
+			opacity 0.4s,
+			translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1),
+			rotate 0.5s;
+	}
+
+	.paper.away {
+		opacity: 0;
+		pointer-events: none;
+		translate: 0 2rem;
+	}
+
+	#patch {
+		border: 2px solid var(--edit);
+	}
+
+	#patch.away {
+		translate: -60% 0;
+	}
+
+	#patch.applied {
+		opacity: 0.45;
+	}
+
+	#staging.live {
+		translate: calc(-20% - 1rem) 0;
+	}
+
+	.paper header {
+		display: flex;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--border);
+		padding: 0.5rem 0.9rem;
+	}
+
+	.code-lines {
+		overflow-x: auto;
+		padding-block: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		line-height: 1.9;
+	}
+
+	.code-lines div {
+		width: max-content;
+		min-width: 100%;
+		padding-inline: 0.9rem;
+		white-space: pre;
+	}
+
+	.code-lines .edit {
+		background: color-mix(in srgb, var(--edit) 20%, transparent);
+		box-shadow: inset 4px 0 var(--edit);
+	}
+
+	.code-lines .gone,
+	.code-lines .reject {
+		background: color-mix(in srgb, var(--trouble) 16%, transparent);
+		box-shadow: inset 4px 0 var(--trouble);
+	}
+
+	.code-lines .fresh {
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+	}
+
+	.terminal {
+		overflow: hidden;
+		border-radius: 0.5rem;
+		background: #14181b;
+		color: #e4e6e8;
+	}
+
+	#terminal {
+		min-height: 18rem;
+		overflow-x: auto;
+		padding: 1rem 1.2rem;
+		font-family: var(--font-mono);
+		font-size: 0.88rem;
+		line-height: 1.75;
+	}
+
+	.next {
+		cursor: pointer;
+		border-radius: 0.35rem;
+		background: #72aee6;
+		padding: 0.45rem 1.2rem;
+		color: #071521;
+		font-weight: 700;
+	}
+
+	.next.no {
+		background: #3c434a;
+		color: #fff;
+	}
+
+	#answer[hidden],
+	#next[hidden] {
+		display: none;
+	}
+
+	@media (width < 60rem) {
+		.desk {
+			grid-template-columns: 1fr;
+		}
+
+		.paper.away {
+			display: none;
+		}
+
+		#patch.applied,
+		#staging.live {
+			translate: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.paper {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type Outcome = "clean" | "failed" | "fuzzy";
+	type Line = [text: string, kind?: "edit" | "fresh" | "gone" | "reject"];
+
+	// An invented plugin. The terminal text is what wpdiff prints.
+	const edits = ["    $to      = 'orders@shop.example';", "    $subject = 'New order from the website';"] as const;
+	const originals = ["    $to      = get_option( 'admin_email' );", "    $subject = 'New form entry';"] as const;
+
+	const installed: Line[] = [
+		["function acme_send( $entry ) {"],
+		[edits[0], "edit"],
+		[edits[1], "edit"],
+		["    $body    = acme_render( $entry );"],
+		[""],
+		["    return wp_mail( $to, $subject, $body );"],
+		["}"],
+	];
+
+	const patch: Line[] = [
+		["@@ -1,4 +1,4 @@"],
+		[`-${originals[0]}`, "gone"],
+		[`-${originals[1]}`, "gone"],
+		[`+${edits[0]}`, "edit"],
+		[`+${edits[1]}`, "edit"],
+	];
+
+	const guard: Line[] = [
+		["    if ( acme_is_spam( $entry ) ) {", "fresh"],
+		["        return false;", "fresh"],
+		["    }", "fresh"],
+		["", "fresh"],
+	];
+
+	function release(outcome: Outcome, applied: boolean): Line[] {
+		const recipients: Line[] =
+			outcome === "failed"
+				? [
+						["    $to      = acme_recipients( $entry );", "fresh"],
+						["    $subject = acme_subject( $entry );", "fresh"],
+					]
+				: applied
+					? [
+							[edits[0], "edit"],
+							[edits[1], "edit"],
+						]
+					: [[originals[0]], [originals[1]]];
+		const body: Line =
+			outcome === "fuzzy"
+				? ["    $body    = acme_render( $entry, 'html' );", "fresh"]
+				: ["    $body    = acme_render( $entry );"];
+		return [
+			["function acme_send( $entry ) {"],
+			...guard,
+			...recipients,
+			body,
+			[""],
+			["    return wp_mail( $to, $subject, $body );"],
+			["}"],
+		];
+	}
+
+	const reapplied: Record<Outcome, string[]> = {
+		clean: ["  ✓ All customizations applied cleanly (1 files)"],
+		failed: [
+			"  ⚠ 0/1 files applied, 1 failed",
+			"  Saved patch: acme-forms-2.3.0-customizations.patch",
+			"  Saved rejected hunks: acme-forms-2.3.0.rej",
+		],
+		fuzzy: [
+			"  ⚠ 1 files applied, but 1 with fuzzy matching (review recommended)",
+			"  Saved review diff: acme-forms-2.3.0-review.diff",
+		],
+	};
+
+	const questions: Record<Outcome, string> = {
+		clean: "  Replace live plugin with upgraded version? [y/N]",
+		failed: "  Replace live plugin? (some customizations failed to apply) [y/N]",
+		fuzzy: "  Replace live plugin? (some hunks matched inexactly - review recommended) [y/N]",
+	};
+
+	const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+	const terminal = get("#terminal");
+	const select = get<HTMLSelectElement>("#outcome");
+	const nextButton = get("#next");
+	const answer = get("#answer");
+	const LAST_STEP = 4;
+
+	let step = 0;
+	let answered: "n" | "y" | null = null;
+
+	function fill(selector: string, lines: Line[]) {
+		get(`${selector} .code-lines`).replaceChildren(
+			...lines.map(([text, kind]) => {
+				const line = document.createElement("div");
+				line.className = kind ?? "";
+				line.textContent = text || " ";
+				return line;
+			}),
+		);
+	}
+
+	function render() {
+		const outcome = select.value as Outcome;
+		const swapped = answered === "y";
+		const staged = release(outcome, step >= 3);
+
+		fill("#live", swapped ? staged : installed);
+		get("#live-version").textContent = swapped ? "2.5.0" : "2.3.0";
+		fill("#patch", outcome === "failed" && step >= 3 ? patch.map(([text, kind]) => [text, kind && "reject"]) : patch);
+		fill("#staging", staged);
+		get("#patch").classList.toggle("away", step < 1);
+		get("#patch").classList.toggle("applied", step >= 3 && outcome !== "failed");
+		get("#staging").classList.toggle("away", step < 2 || swapped);
+
+		const output = [
+			"$ wpdiff upgrade acme-forms",
+			"  Found 1 customized files (2 insertions, 2 deletions)",
+			"    ~ includes/mailer.php",
+		];
+		if (step >= 2) output.push("", "  Upgrading: v2.3.0 → v2.5.0");
+		if (step >= 3) output.push("", ...reapplied[outcome]);
+		if (step >= LAST_STEP) output.push(questions[outcome] + (answered ? ` ${answered}` : ""));
+		if (answered === "y") output.push("", "  ✓ Acme Forms upgraded to v2.5.0", "  Backup: acme-forms-2.3.0-backup.zip");
+		if (answered === "n") output.push("  Aborted. The installed plugin was not changed.");
+		terminal.textContent = output.join("\n");
+
+		for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+			button.ariaCurrent = Number(button.dataset.step) === step ? "step" : null;
+		}
+		nextButton.hidden = step >= LAST_STEP;
+		answer.hidden = step < LAST_STEP || answered !== null;
+	}
+
+	function go(to: number) {
+		step = to;
+		answered = null;
+		render();
+	}
+
+	nextButton.addEventListener("click", () => {
+		go(step + 1);
+		if (step === LAST_STEP) get("#yes").focus({ preventScroll: true });
+	});
+	get("#restart").addEventListener("click", () => go(0));
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+		button.addEventListener("click", () => go(Number(button.dataset.step)));
+	}
+	for (const [id, reply] of [
+		["#yes", "y"],
+		["#no", "n"],
+	] as const) {
+		get(id).addEventListener("click", () => {
+			answered = reply;
+			render();
+		});
+	}
+	select.addEventListener("change", () => {
+		answered = null;
+		render();
+	});
+
+	render();
+</script>
