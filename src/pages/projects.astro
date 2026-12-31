@@ -1,6 +1,6 @@
 ---
-import { Image } from "astro:assets";
 import ExternalLink from "@/components/external-link.astro";
+import Screenshot from "@/components/screenshot.astro";
 import { groups, type Project } from "@/data/projects";
 import BaseLayout from "@/layouts/base-layout.astro";
 import { packages, releases } from "@/lib/stats";
@@ -46,7 +46,15 @@ const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:te
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
 									<div class="flex flex-wrap items-baseline gap-x-2.5">
-										<h3 class="font-medium">{project.title}</h3>
+										<h3 class="font-medium">
+											{project.page ? (
+												<a data-astro-reload data-landing href={project.page}>
+													{project.title}
+												</a>
+											) : (
+												project.title
+											)}
+										</h3>
 
 										<span class="font-mono text-muted-foreground text-xs">{describeVersion(project)}</span>
 									</div>
@@ -74,18 +82,7 @@ const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:te
 										</summary>
 
 										{project.screenshots.map((screenshot) => (
-											<>
-												<Image
-													alt={screenshot.alt}
-													class="mt-3 h-auto w-full rounded-md border dark:hidden"
-													src={screenshot.light}
-												/>
-												<Image
-													alt={screenshot.alt}
-													class="mt-3 hidden h-auto w-full rounded-md border dark:block"
-													src={screenshot.dark}
-												/>
-											</>
+											<Screenshot class="mt-3 rounded-md border" screenshot={screenshot} />
 										))}
 									</details>
 								)}
@@ -97,3 +94,17 @@ const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:te
 		))}
 	</div>
 </BaseLayout>
+
+<script>
+	// The icon of the project being opened morphs into the one in its landing page's header. It is only named for
+	// that navigation: a permanent name would take it out of the slide between this page and the homepage.
+	let named: HTMLElement | null = null;
+
+	document.addEventListener("click", (event) => {
+		const link = (event.target as Element).closest("[data-landing]");
+		named = link?.closest("li")?.querySelector("img") ?? null;
+		named?.style.setProperty("view-transition-name", "project-icon");
+	});
+
+	window.addEventListener("pageshow", () => named?.style.removeProperty("view-transition-name"));
+</script>
