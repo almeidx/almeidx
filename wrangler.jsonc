@@ -6,4 +6,6 @@
 	},
 	"compatibility_date": "2025-10-04",
 	"name": "almeidx",
+	// `wrangler preview` refuses to run in CI without this block, even when there is nothing to configure.
+	"previews": {},
 }
