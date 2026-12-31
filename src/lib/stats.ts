@@ -8,6 +8,8 @@ export interface Package {
 
 export interface Release {
 	date: string;
+	/** Bytes of the x86_64 pacman package, for the projects that ship one. */
+	packageSize: number | undefined;
 	url: string;
 	version: string;
 }
@@ -74,12 +76,21 @@ async function fetchPackage(name: string): Promise<Package> {
 }
 
 async function fetchRelease(repo: string): Promise<Release | undefined> {
-	const release = await fetchJson<{ html_url: string; published_at: string; tag_name: string }>(
-		`https://api.github.com/repos/${repo}/releases/latest`,
-		githubHeaders,
-	);
+	const release = await fetchJson<{
+		assets: { name: string; size: number }[];
+		html_url: string;
+		published_at: string;
+		tag_name: string;
+	}>(`https://api.github.com/repos/${repo}/releases/latest`, githubHeaders);
 
-	return release && { date: release.published_at, url: release.html_url, version: release.tag_name.replace(/^v/, "") };
+	return (
+		release && {
+			date: release.published_at,
+			packageSize: release.assets.find(({ name }) => name.endsWith("-x86_64.pkg.tar.zst"))?.size,
+			url: release.html_url,
+			version: release.tag_name.replace(/^v/, ""),
+		}
+	);
 }
 
 async function fetchMergedPullRequestCount(): Promise<number> {

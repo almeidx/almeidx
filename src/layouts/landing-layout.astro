@@ -1,0 +1,124 @@
+---
+import { Image } from "astro:assets";
+import avatar from "@/assets/avatar.jpg";
+import DocumentHead from "@/components/document-head.astro";
+import ExternalLink from "@/components/external-link.astro";
+import ThemeToggle from "@/components/theme-toggle.astro";
+import { projects } from "@/data/projects";
+
+interface Props {
+	description: string;
+	/** For pages with a single, dark palette. */
+	darkOnly?: boolean;
+	/** Route of the page, as listed in the project data. */
+	page: string;
+	title: string;
+}
+
+const { darkOnly = false, description, page, title } = Astro.props;
+
+const project = projects.find((candidate) => candidate.page === page);
+
+if (!project) {
+	throw new Error(`No project has the page ${page}`);
+}
+
+const others = projects.filter((candidate) => candidate.page && candidate !== project);
+---
+
+<html lang="en">
+	<head>
+		<DocumentHead
+			description={description}
+			icon={`/projects/${project.icon}`}
+			image={`/projects/cards${page}.jpg`}
+			largeImage
+			title={title}
+		/>
+	</head>
+	<body class:list={["landing font-sans antialiased", darkOnly && "dark-only"]}>
+		<header class="landing-bar relative z-20 flex items-center gap-x-4 px-4 py-3 text-sm sm:px-6">
+			<nav aria-label="Breadcrumb" class="mr-auto flex min-w-0 items-center gap-2">
+				<a class="flex items-center gap-2 no-underline hover:underline" href="/">
+					<Image
+						alt=""
+						class="size-7 rounded-md"
+						decoding="sync"
+						densities={[1, 2]}
+						loading="eager"
+						src={avatar}
+						width={28}
+					/>
+					almeidx.dev
+				</a>
+				<span aria-hidden="true" class="opacity-50">
+					/
+				</span>
+				<span aria-current="page" class="flex items-center gap-2 font-semibold">
+					<img alt="" class="project-icon size-7" height="28" src={`/projects/${project.icon}`} width="28" />
+					{project.title}
+				</span>
+			</nav>
+
+			<a class="hidden sm:inline" href="/projects">
+				All projects
+			</a>
+			<ExternalLink class="hidden sm:inline" href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>
+			{!darkOnly && <ThemeToggle />}
+		</header>
+
+		<main>
+			<slot />
+		</main>
+
+		<footer class="landing-footer border-t px-4 py-10 text-sm sm:px-6">
+			<div class="mx-auto max-w-6xl">
+				<div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+					<p>
+						{project.title} is made by <a href="/">Almeida</a>, who also makes these:
+					</p>
+
+					<p class="space-x-4">
+						<a href="/projects">All projects</a>
+						<ExternalLink href={`https://github.com/${project.repo}`}>Source on GitHub</ExternalLink>
+					</p>
+				</div>
+
+				<ul class="mt-6 flex flex-wrap gap-x-6 gap-y-4">
+					{others.map((other) => (
+						<li>
+							<a class="flex items-center gap-2 no-underline hover:underline" href={other.page}>
+								<img alt="" class="size-7" height="28" loading="lazy" src={`/projects/${other.icon}`} width="28" />
+								{other.title}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	/* Each page sets its palette on `body.landing`, with light-dark() where it has both themes. */
+	html {
+		color-scheme: light;
+	}
+
+	html.dark,
+	html:has(.dark-only) {
+		color-scheme: dark;
+	}
+
+	.project-icon {
+		view-transition-name: project-icon;
+	}
+
+	.landing :is(h1, h2, h3) {
+		text-wrap: balance;
+	}
+
+	.landing p {
+		text-wrap: pretty;
+	}
+</style>

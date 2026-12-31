@@ -1,0 +1,83 @@
+---
+import { installMethods, type InstallOptions } from "@/lib/install";
+
+const { ...options } = Astro.props as InstallOptions;
+const methods = installMethods(options);
+---
+
+<div class="install">
+	<fieldset class="flex flex-wrap gap-1">
+		<legend class="sr-only">Package manager</legend>
+
+		{methods.map((method, index) => (
+			<label class="install-tab cursor-pointer rounded-md px-3 py-1.5 font-mono text-sm">
+				<input checked={index === 0} class="sr-only" name="package-manager" type="radio" value={method.id} />
+				{method.label}
+			</label>
+		))}
+	</fieldset>
+
+	{methods.map((method) => (
+		<div class="install-panel" data-method={method.id}>
+			<div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+				<p>{method.systems}</p>
+
+				<button
+					class="cursor-pointer underline decoration-accent decoration-1 underline-offset-4"
+					data-copy={method.command}
+					type="button"
+				>
+					Copy commands
+				</button>
+			</div>
+
+			<pre
+				class="mt-2 overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-foreground text-xs leading-relaxed sm:text-sm"
+				tabindex="0"
+			><code>{method.command}</code></pre>
+		</div>
+	))}
+
+	<div class="mt-3 text-sm">
+		<p>Updates then arrive with the rest of your system.</p>
+		<slot />
+	</div>
+</div>
+
+<style>
+	.install-tab {
+		background: color-mix(in srgb, currentColor 8%, transparent);
+	}
+
+	.install-tab:has(:checked) {
+		background: var(--foreground);
+		color: var(--background);
+	}
+
+	.install-tab:has(:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.install-panel {
+		display: none;
+	}
+
+	.install:has([value="pacman"]:checked) [data-method="pacman"],
+	.install:has([value="apt"]:checked) [data-method="apt"],
+	.install:has([value="dnf"]:checked) [data-method="dnf"] {
+		display: block;
+	}
+</style>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+		const label = button.textContent;
+
+		button.addEventListener("click", async () => {
+			await navigator.clipboard.writeText(button.dataset.copy!);
+			button.textContent = "Copied";
+			setTimeout(() => (button.textContent = label), 1500);
+		});
+	}
+</script>

@@ -1,0 +1,29 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import { releases } from "@/lib/stats";
+
+interface Props {
+	class?: string;
+	license: string;
+	repo: string;
+}
+
+const { class: className, license, repo } = Astro.props;
+const release = releases.get(repo);
+
+const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", timeZone: "UTC", year: "numeric" });
+
+function formatSize(bytes: number) {
+	return bytes < 1e6 ? `${Math.round(bytes / 1e3)} kB` : `${(bytes / 1e6).toFixed(1)} MB`;
+}
+---
+
+<p class:list={["font-mono text-sm", className]}>
+	{release && (
+		<>
+			<ExternalLink href={release.url}>v{release.version}</ExternalLink>, {dateFormat.format(new Date(release.date))}
+			{release.packageSize && <> · {formatSize(release.packageSize)} package</>} ·{" "}
+		</>
+	)}
+	<ExternalLink href={`https://github.com/${repo}`}>{license}</ExternalLink>
+</p>
