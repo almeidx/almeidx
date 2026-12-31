@@ -25,6 +25,9 @@ const events = [
 ];
 
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
+
+/** Outline of the open eye. */
+const lids = "M-490 0 Q0 -440 490 0 Q0 440 -490 0Z";
 ---
 
 <LandingLayout
@@ -51,11 +54,11 @@ const hours = Array.from({ length: 24 }, (_, hour) => hour);
 			<title id="eye-title">A clock face inside an eye, with a mark for every time the jobs below run</title>
 			<defs>
 				<clipPath id="lids">
-					<path d="M-490 0 Q0 -440 490 0 Q0 440 -490 0Z"></path>
+					<path d={lids}></path>
 				</clipPath>
 			</defs>
-			<path class="white" d="M-490 0 Q0 -440 490 0 Q0 440 -490 0Z"></path>
-			<g clip-path="url(#lids)">
+			<path class="white" d={lids}></path>
+			<g clip-path="url(#lids)" id="eyeball">
 				<g id="iris">
 					<circle class="iris" r="205"></circle>
 					{hours.map((hour) => (
@@ -77,6 +80,12 @@ const hours = Array.from({ length: 24 }, (_, hour) => hour);
 					<circle class="glint" cx="18" cy="-18" r="9"></circle>
 				</g>
 			</g>
+		</svg>
+
+		<svg aria-hidden="true" class="lookout" id="lookout" viewBox="-500 -245 1000 490">
+			<path class="white" d={lids}></path>
+			<use href="#eyeball"></use>
+			<path class="rim" d={lids}></path>
 		</svg>
 	</section>
 
@@ -236,6 +245,28 @@ const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
 	.now {
 		fill: var(--amber);
+	}
+
+	/* The same eye, small, in the corner: it opens once the big one has scrolled away. */
+	.lookout {
+		position: fixed;
+		z-index: 30;
+		right: 1rem;
+		bottom: 1rem;
+		width: clamp(5.5rem, 12vw, 9rem);
+		pointer-events: none;
+		scale: 1 0;
+		transition: scale 0.28s cubic-bezier(0.3, 1.3, 0.6, 1);
+	}
+
+	.lookout.open {
+		scale: 1;
+	}
+
+	.rim {
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 16;
 	}
 
 	.glint {
@@ -444,17 +475,69 @@ const hours = Array.from({ length: 24 }, (_, hour) => hour);
 		(event.target as HTMLElement).textContent = "Copied";
 	});
 
-	// It watches the pointer.
-	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		document.addEventListener("pointermove", ({ clientX, clientY }) => {
-			const bounds = eye.getBoundingClientRect();
-			const x = clientX - (bounds.left + bounds.width / 2);
-			const y = clientY - (bounds.top + bounds.height / 2);
-			const reach = Math.min(1, Math.hypot(x, y) / 500);
-			const angle = Math.atan2(y, x);
-			iris.setAttribute("transform", `translate(${Math.cos(angle) * reach * 95} ${Math.sin(angle) * reach * 22})`);
+	/** Watches the reader: the mouse once there is one, the middle of the screen until then, and every scroll. */
+	function watchReader() {
+		const REACH_X = 95;
+		const REACH_Y = 45;
+		const lookout = document.querySelector<SVGSVGElement>("#lookout")!;
+		let mouse: { x: number; y: number } | undefined;
+		let lastScroll = scrollY;
+		/** Which way the page is moving: -1 up, 1 down, 0 at rest. */
+		let scrolling = 0;
+		let scrollTimer = 0;
+		let gaze = { x: 0, y: 0 };
+		let frame = 0;
+
+		function follow() {
+			// Both eyes share one iris, so it aims from whichever is on screen.
+			const bounds = (lookout.classList.contains("open") ? lookout : eye).getBoundingClientRect();
+			const x = (mouse?.x ?? innerWidth / 2) - (bounds.left + bounds.width / 2);
+			const y = (mouse?.y ?? innerHeight / 2) - (bounds.top + bounds.height / 2);
+			const distance = Math.hypot(x, y) || 1;
+			const reach = Math.min(1, distance / 500);
+			const target = {
+				x: (x / distance) * reach * REACH_X,
+				y: scrolling ? scrolling * REACH_Y : (y / distance) * reach * REACH_Y,
+			};
+
+			gaze = { x: gaze.x + (target.x - gaze.x) * 0.2, y: gaze.y + (target.y - gaze.y) * 0.2 };
+			iris.setAttribute("transform", `translate(${gaze.x.toFixed(1)} ${gaze.y.toFixed(1)})`);
+			const settled = Math.hypot(target.x - gaze.x, target.y - gaze.y) < 0.5;
+			frame = settled ? 0 : requestAnimationFrame(follow);
+		}
+
+		function look() {
+			frame ||= requestAnimationFrame(follow);
+		}
+
+		document.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
+			if (pointerType === "touch") return;
+			mouse = { x: clientX, y: clientY };
+			look();
 		});
+
+		addEventListener(
+			"scroll",
+			() => {
+				scrolling = Math.sign(scrollY - lastScroll) || scrolling;
+				lastScroll = scrollY;
+				clearTimeout(scrollTimer);
+				scrollTimer = window.setTimeout(() => {
+					scrolling = 0;
+					look();
+				}, 180);
+				look();
+			},
+			{ passive: true },
+		);
+
+		new IntersectionObserver(([entry]) => {
+			lookout.classList.toggle("open", !entry!.isIntersecting);
+			look();
+		}).observe(eye);
 	}
+
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watchReader();
 
 	const losses = document.querySelector<HTMLUListElement>("#losses")!;
 	document.querySelector("#faults")!.addEventListener("change", () => {
