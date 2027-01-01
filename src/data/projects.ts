@@ -133,7 +133,6 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "Compare versions of npm packages and WordPress plugins with a visual diff viewer",
 				icon: "diff.svg",
-				page: "/diff",
 				repo: "almeidx/diff",
 				title: "Diff",
 				website: "https://diff.almeidx.dev",
@@ -141,7 +140,6 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A browser-based TypeScript/JavaScript REPL powered by WebContainers",
 				icon: "repl.svg",
-				page: "/repl",
 				repo: "almeidx/repl",
 				title: "REPL",
 				website: "https://repl.almeidx.dev",
@@ -149,7 +147,6 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A client-side tool for parsing, editing, and converting PHP serialized data",
 				icon: "serialize.svg",
-				page: "/serialize",
 				repo: "almeidx/serialize",
 				title: "Serialize",
 				website: "https://serialize.almeidx.dev",
