@@ -15,12 +15,10 @@ interface File {
 const registries = [
 	{
 		icon: "M0 7.334v8h6.666v1.332H12v-1.332h12v-8H0zm6.666 6.664H5.334v-4H3.999v4H1.335V8.667h5.331v5.331zm4 0v1.336H8.001V8.667h5.334v5.332h-2.669v-.001zm12.001 0h-1.33v-4h-1.336v4h-1.335v-4h-1.33v4h-2.671V8.667h8.002v5.331z",
-		id: "npm",
 		label: "npm package",
 	},
 	{
 		icon: "M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zM3.443 12c0-1.156.238-2.256.659-3.262l3.63 9.939A8.564 8.564 0 013.443 12zm8.557 8.557c-.883 0-1.736-.122-2.546-.348l2.703-7.858 2.768 7.585c.018.044.039.085.063.123a8.508 8.508 0 01-2.988.498zm1.172-12.584c.542-.028 1.03-.085 1.03-.085.485-.057.428-.77-.057-.742 0 0-1.458.114-2.4.114-.884 0-2.37-.114-2.37-.114-.485-.028-.542.713-.057.742 0 0 .459.057.943.085l1.401 3.838-1.968 5.901-3.274-9.739c.542-.028 1.03-.085 1.03-.085.485-.057.428-.77-.057-.742 0 0-1.458.114-2.4.114-.169 0-.367-.004-.58-.01A8.538 8.538 0 0112 3.443c2.258 0 4.318.874 5.855 2.3-.037-.002-.072-.008-.11-.008-.884 0-1.512.77-1.512 1.598 0 .742.428 1.37.884 2.113.343.599.742 1.37.742 2.483 0 .77-.296 1.663-.685 2.908l-.898 2.998-3.104-9.239zm4.534 10.946l2.748-7.946c.514-1.284.685-2.31.685-3.224 0-.332-.021-.64-.061-.927a8.558 8.558 0 01-3.372 12.097z",
-		id: "wp",
 		label: "WordPress plugin",
 	},
 ];
@@ -78,17 +76,6 @@ const files: File[] = [
 		name: "sharing.txt",
 		status: "M",
 	},
-	{
-		id: "limits",
-		lines: [
-			["+", "download      100 MB"],
-			["+", "unpacked      256 MB"],
-			["+", "text files    10,000"],
-			["+", 'Bigger than that? Choose "Compare without limits".'],
-		],
-		name: "limits.txt",
-		status: "A",
-	},
 ];
 
 const numbered = files.map((file) => {
@@ -121,41 +108,23 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 		<h1 class="max-w-5xl font-extrabold text-4xl leading-none tracking-tight sm:text-6xl">
 			Compare two versions of an npm package or a WordPress plugin.
 		</h1>
-		<p class="mt-5 text-lg text-muted-foreground sm:text-xl">Pick one, and see every line that changed in between.</p>
+		<p class="mt-5 text-lg text-muted-foreground sm:text-xl">See every line that changed in between.</p>
 
-		<form class="compare mt-8" id="compare">
-			<fieldset class="flex flex-wrap gap-2">
-				<legend class="sr-only">What to compare</legend>
-				{registries.map(({ icon, id, label }, index) => (
-					<label class="registry">
-						<input checked={index === 0} class="sr-only" name="registry" type="radio" value={id} />
-						<svg aria-hidden="true" class="size-6" fill="currentColor" viewBox="0 0 24 24">
+		<div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
+			<a class="open" href="https://diff.almeidx.dev" rel="noopener noreferrer" target="_blank">
+				Open Diff
+			</a>
+			<ul class="flex flex-wrap gap-x-8 gap-y-3 font-bold text-lg">
+				{registries.map(({ icon, label }) => (
+					<li class="flex items-center gap-3">
+						<svg aria-hidden="true" class="size-8" fill="currentColor" viewBox="0 0 24 24">
 							<path d={icon}></path>
 						</svg>
 						{label}
-					</label>
+					</li>
 				))}
-			</fieldset>
-
-			<div class="mt-4 grid items-end gap-3 md:grid-cols-[2fr_1fr_1fr_auto]">
-				<label>
-					<span id="name-label">Package</span>
-					<input autocapitalize="off" autocomplete="off" id="name" required spellcheck="false" value="nanoid" />
-				</label>
-				<label>
-					From<select disabled id="from"></select>
-				</label>
-				<label>
-					To<select disabled id="to"></select>
-				</label>
-				<button disabled id="go" type="submit">
-					Compare
-				</button>
-			</div>
-			<p aria-live="polite" class="mt-3 min-h-6 text-sm" id="compare-status">
-				Loading versions…
-			</p>
-		</form>
+			</ul>
+		</div>
 	</section>
 	<div class="mx-auto grid max-w-7xl gap-x-6 px-4 pb-20 sm:px-6 lg:grid-cols-[15rem_1fr]">
 		<aside class="hidden lg:block">
@@ -176,23 +145,10 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 			</nav>
 		</aside>
 
-		<div class="min-w-0 space-y-6 pt-3" id="files">
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<p class="text-muted-foreground">
-					Comparing <b class="font-mono font-normal text-foreground">hope...certainty</b>
-				</p>
-				<fieldset class="view flex overflow-hidden rounded-lg border text-sm">
-					<legend class="sr-only">View</legend>
-					<label>
-						<input checked name="view" type="radio" value="unified" />
-						Unified
-					</label>
-					<label>
-						<input name="view" type="radio" value="split" />
-						Split
-					</label>
-				</fieldset>
-			</div>
+		<div class="min-w-0 space-y-6 pt-3">
+			<p class="text-muted-foreground">
+				Comparing <b class="font-mono font-normal text-foreground">hope...certainty</b>
+			</p>
 
 			{numbered.map((file) => (
 				<article class={`file ${file.heading ? "headline" : ""}`} id={file.id}>
@@ -231,7 +187,7 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 			))}
 
 			<p class="pt-6 text-lg">
-				<ExternalLink href="https://diff.almeidx.dev">Open Diff</ExternalLink>. It's free, there's no account, and the{" "}
+				It's free, there's no account, and the{" "}
 				<ExternalLink href="https://github.com/almeidx/diff">source is GPL-3.0</ExternalLink>.
 			</p>
 		</div>
@@ -273,26 +229,6 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 
 	.file-link:hover {
 		background: var(--muted);
-	}
-
-	.view label {
-		cursor: pointer;
-		padding: 0.35rem 0.9rem;
-	}
-
-	.view label:has(:checked) {
-		background: var(--foreground);
-		color: var(--background);
-	}
-
-	.view label:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: -4px;
-	}
-
-	.view input {
-		position: absolute;
-		opacity: 0;
 	}
 
 	.file {
@@ -377,93 +313,13 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 		column-gap: 0.1em;
 	}
 
-	/* Split view: removed lines on the left, added ones on the right. */
-	#files:has([value="split"]:checked) .lines {
-		display: grid;
-		grid-auto-flow: dense;
-		grid-template-columns: 1fr 1fr;
-	}
-
-	#files:has([value="split"]:checked) .row {
-		grid-template-columns: 2.6rem 1.4rem 1fr;
-	}
-
-	#files:has([value="split"]:checked) .same {
-		grid-column: 1 / -1;
-	}
-
-	#files:has([value="split"]:checked) .removed {
-		grid-column: 1;
-	}
-
-	#files:has([value="split"]:checked) .added {
-		grid-column: 2;
-	}
-
-	#files:has([value="split"]:checked) :is(.removed, .same) .number:nth-child(2),
-	#files:has([value="split"]:checked) .added .number:nth-child(1) {
-		display: none;
-	}
-
-	#files:has([value="split"]:checked) .headline .row {
-		grid-template-columns: 2.6rem 1.1ch 1fr;
-		font-size: clamp(1.4rem, 4vw, 3.6rem);
-	}
-
-	.compare {
-		border-radius: 0.75rem;
-		background: var(--foreground);
-		padding: 1.25rem;
-		color: var(--background);
-	}
-
-	.compare label > :is(input:not([type="radio"]), select),
-	.compare button {
-		width: 100%;
-		height: 2.9rem;
-		border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+	.open {
 		border-radius: 0.5rem;
-		appearance: none;
-		background: var(--foreground);
-		padding-inline: 0.8rem;
-		color: var(--background);
-		font-family: var(--font-mono);
-	}
-
-	.registry {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		cursor: pointer;
-		border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-		border-radius: 0.5rem;
-		padding: 0.55rem 1rem;
-		font-weight: 700;
-	}
-
-	.registry:has(:checked) {
-		background: var(--background);
-		color: var(--foreground);
-	}
-
-	.registry:has(:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	.compare button {
-		cursor: pointer;
-		border: 0;
 		background: light-dark(#07c480, #18a46c);
-		padding-inline: 1.6rem;
+		padding: 0.75rem 1.6rem;
 		color: #00170c;
-		font-family: inherit;
 		font-weight: 700;
-	}
-
-	.compare :disabled {
-		cursor: default;
-		opacity: 0.5;
+		text-decoration: none;
 	}
 
 	@media (width < 40rem) {
@@ -481,131 +337,3 @@ const kinds = { " ": "same", "+": "added", "-": "removed" };
 		}
 	}
 </style>
-
-<script>
-	const form = document.querySelector<HTMLFormElement>("#compare")!;
-	const name = document.querySelector<HTMLInputElement>("#name")!;
-	const from = document.querySelector<HTMLSelectElement>("#from")!;
-	const to = document.querySelector<HTMLSelectElement>("#to")!;
-	const go = document.querySelector<HTMLButtonElement>("#go")!;
-	const status = document.querySelector<HTMLParagraphElement>("#compare-status")!;
-
-	const registry = () => new FormData(form).get("registry") as "npm" | "wp";
-
-	interface Versions {
-		latest: string;
-		/** Newest first. */
-		versions: string[];
-	}
-
-	const numeric = new Intl.Collator("en", { numeric: true });
-
-	/** Newest first; a prerelease comes before the release it leads up to. */
-	function sortVersions(versions: string[]) {
-		return versions.toSorted((a, b) => {
-			const [coreA = "", preA] = a.split(/-(.*)/);
-			const [coreB = "", preB] = b.split(/-(.*)/);
-			const order = numeric.compare(coreB, coreA);
-			if (order !== 0 || preA === preB) return order;
-			if (preA === undefined) return -1;
-			if (preB === undefined) return 1;
-			return numeric.compare(preB, preA);
-		});
-	}
-
-	async function fetchNpm(id: string): Promise<Versions | null> {
-		const response = await fetch(`https://registry.npmjs.org/${id.replace("/", "%2F")}`, {
-			headers: { Accept: "application/vnd.npm.install-v1+json" },
-		});
-		if (response.status === 404) return null;
-		if (!response.ok) throw new Error(`npm responded with ${response.status}`);
-		const data = (await response.json()) as { "dist-tags": Record<string, string>; versions: Record<string, unknown> };
-		return { latest: data["dist-tags"].latest!, versions: sortVersions(Object.keys(data.versions)) };
-	}
-
-	async function fetchWordPress(id: string): Promise<Versions | null> {
-		const url = new URL("https://api.wordpress.org/plugins/info/1.2/");
-		url.searchParams.set("action", "plugin_information");
-		url.searchParams.set("request[slug]", id);
-		url.searchParams.set("request[fields][sections]", "0");
-		const response = await fetch(url);
-		if (response.status === 404) return null;
-		if (!response.ok) throw new Error(`WordPress.org responded with ${response.status}`);
-		const data = (await response.json()) as { version: string; versions?: Record<string, string> };
-		const versions = Object.keys(data.versions ?? {}).filter((version) => version !== "trunk");
-		return { latest: data.version, versions: sortVersions(versions) };
-	}
-
-	/** Only the newest request may fill in the form. */
-	let request = 0;
-
-	async function load() {
-		const id = name.value.trim();
-		const current = ++request;
-		from.disabled = to.disabled = go.disabled = true;
-		if (!id) {
-			status.textContent = "";
-			return;
-		}
-		status.textContent = "Loading versions…";
-
-		try {
-			const found = await (registry() === "npm" ? fetchNpm(id) : fetchWordPress(id));
-			if (current !== request) return;
-			if (!found || found.versions.length < 2) {
-				status.textContent = found
-					? `${id} has only one version, so there's nothing to compare.`
-					: `Couldn't find ${id}.`;
-				return;
-			}
-			const stable = found.versions
-				.slice(found.versions.indexOf(found.latest) + 1)
-				.find((version) => !version.includes("-"));
-			for (const [select, chosen] of [
-				[to, found.latest],
-				[from, stable ?? found.versions.at(-1)!],
-			] as const) {
-				select.replaceChildren(
-					...found.versions.map((version) => new Option(version, version, false, version === chosen)),
-				);
-				select.disabled = false;
-			}
-			go.disabled = false;
-			status.textContent = `${found.versions.length} versions. The latest, and the one before it, are picked for you.`;
-		} catch {
-			if (current === request) status.textContent = "Couldn't load versions. Check your connection and try again.";
-		}
-	}
-
-	let typing = 0;
-	name.addEventListener("input", () => {
-		request++;
-		from.disabled = to.disabled = go.disabled = true;
-		clearTimeout(typing);
-		typing = window.setTimeout(load, 400);
-	});
-
-	for (const radio of form.querySelectorAll<HTMLInputElement>('[name="registry"]')) {
-		radio.addEventListener("change", () => {
-			const npm = registry() === "npm";
-			document.querySelector("#name-label")!.textContent = npm ? "Package" : "Plugin";
-			name.value = npm ? "nanoid" : "akismet";
-			void load();
-		});
-	}
-
-	form.addEventListener("submit", (event) => {
-		event.preventDefault();
-		if (from.value === to.value) {
-			status.textContent = "Those are the same version. Pick two different ones.";
-			return;
-		}
-		window.open(
-			`https://diff.almeidx.dev/${registry()}/${name.value.trim()}/${from.value}...${to.value}`,
-			"_blank",
-			"noopener",
-		);
-	});
-
-	void load();
-</script>
