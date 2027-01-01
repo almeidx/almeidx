@@ -157,7 +157,6 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A filterable Dead by Daylight reference site for killers, survivors, and perks",
 				icon: "fogdex.svg",
-				page: "/fogdex",
 				repo: "almeidx/fogdex",
 				title: "Fogdex",
 				website: "https://fogdex.almeidx.dev",

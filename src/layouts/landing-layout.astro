@@ -8,14 +8,12 @@ import { projects } from "@/data/projects";
 
 interface Props {
 	description: string;
-	/** For pages with a single, dark palette. */
-	darkOnly?: boolean;
 	/** Route of the page, as listed in the project data. */
 	page: string;
 	title: string;
 }
 
-const { darkOnly = false, description, page, title } = Astro.props;
+const { description, page, title } = Astro.props;
 
 const project = projects.find((candidate) => candidate.page === page);
 
@@ -36,8 +34,8 @@ const others = projects.filter((candidate) => candidate.page && candidate !== pr
 			title={title}
 		/>
 	</head>
-	<body class:list={["landing font-sans antialiased", darkOnly && "dark-only"]}>
-		<header class="landing-bar relative z-20 flex min-h-15 items-center gap-x-4 px-4 py-3 text-sm sm:px-6">
+	<body class="landing font-sans antialiased">
+		<header class="landing-bar relative z-20 flex items-center gap-x-4 px-4 py-3 text-sm sm:px-6">
 			<nav aria-label="Breadcrumb" class="mr-auto flex min-w-0 items-center gap-2">
 				<a class="flex items-center gap-2 no-underline hover:underline" href="/">
 					<Image
@@ -64,7 +62,7 @@ const others = projects.filter((candidate) => candidate.page && candidate !== pr
 				All projects
 			</a>
 			<ExternalLink class="hidden sm:inline" href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>
-			{!darkOnly && <ThemeToggle />}
+			<ThemeToggle />
 		</header>
 
 		<main>
@@ -100,13 +98,12 @@ const others = projects.filter((candidate) => candidate.page && candidate !== pr
 </html>
 
 <style is:global>
-	/* Each page sets its palette on `body.landing`, with light-dark() where it has both themes. */
+	/* Each page sets its palette on `body.landing`, with light-dark() for the two themes. */
 	html {
 		color-scheme: light;
 	}
 
-	html.dark,
-	html:has(.dark-only) {
+	html.dark {
 		color-scheme: dark;
 	}
 
