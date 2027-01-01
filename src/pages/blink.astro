@@ -5,7 +5,7 @@ import Screenshot from "@/components/screenshot.astro";
 import { projects } from "@/data/projects";
 import LandingLayout from "@/layouts/landing-layout.astro";
 
-const [region, library] = projects.find((project) => project.page === "/blink")!.screenshots!;
+const [, library] = projects.find((project) => project.page === "/blink")!.screenshots!;
 
 // The six colours and the tool keys are the app's own.
 const colors = ["#ed1c24", "#fdbc4b", "#11d116", "#1d99f3", "#fcfcfc", "#232629"];
@@ -25,45 +25,6 @@ const timings = [
 	{ label: "Qt's own PNG writer, for comparison", other: true, time: 150 },
 ];
 const slowest = Math.max(...timings.map(({ time }) => time));
-
-/** What ShareX can do. Blink has the ones marked `true`. */
-const shareXFeatures: [name: string, kept?: true][] = [
-	["region capture", true],
-	["window capture", true],
-	["scrolling capture"],
-	["full screen capture", true],
-	["screen recording", true],
-	["GIF recording"],
-	["rectangles", true],
-	["arrows", true],
-	["speech balloons"],
-	["freehand drawing", true],
-	["numbered steps", true],
-	["emoji"],
-	["copy to clipboard", true],
-	["print"],
-	["S3 upload", true],
-	["URL shortener"],
-	["file name patterns", true],
-	["hotkeys", true],
-	["photo editor"],
-	["background remover"],
-	["watermarks"],
-	["OCR"],
-	["QR codes"],
-	["video converter"],
-	["hash checker"],
-	["ruler"],
-	["network monitor"],
-	["monitor test"],
-];
-
-const shortcuts = [
-	{ action: "Capture a region", keys: ["Print"] },
-	{ action: "Capture the full screen", keys: ["Shift", "Print"] },
-	{ action: "Capture the active window", keys: ["Meta", "Print"] },
-	{ action: "Start or stop recording", keys: ["Meta", "Shift", "R"] },
-];
 ---
 
 <LandingLayout
@@ -75,7 +36,7 @@ const shortcuts = [
 		<h1 class="sr-only">Press Print. The screen holds still.</h1>
 
 		<canvas
-			aria-label="A drawn desktop to try Blink on. Drag to capture an area, or click a window."
+			aria-label="A drawn desktop to try Blink's selection and drawing tools on."
 			class="block size-full"
 			id="stage"
 			tabindex="0"
@@ -124,28 +85,11 @@ const shortcuts = [
 		<div aria-hidden="true" class="lid lid-bottom"></div>
 	</section>
 
-	<section aria-labelledby="library-title" class="border-b bg-muted">
-		<div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-			<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-				<h2 class="font-semibold" id="library-title">
-					Your captures
-				</h2>
-				<p class="text-muted-foreground text-sm">Real PNGs, made in this tab and gone when you close it.</p>
-			</div>
-
-			<ol aria-live="polite" class="mt-4 flex min-h-44 gap-4 overflow-x-auto pb-2" id="library">
-				<li class="self-center text-muted-foreground" id="library-empty">
-					Nothing yet. Drag a box on the desktop above, or click one of its windows.
-				</li>
-			</ol>
-		</div>
-	</section>
-
 	<div class="mx-auto max-w-6xl space-y-28 px-4 py-20 sm:px-6">
 		<section class="grid items-end gap-10 lg:grid-cols-[3fr_2fr]">
 			<p class="font-light text-3xl leading-snug sm:text-4xl">
-				Blink is ShareX for KDE Plasma, cut down to the parts I use and built to be fast. It freezes your screens, so
-				the menu, tooltip or toast you wanted is still there while you mark it up.
+				Blink is a fast, native screenshot and recording app for KDE Plasma, inspired by ShareX. It freezes your
+				screens, so the menu, tooltip or toast you wanted is still there while you mark it up.
 			</p>
 
 			<div class="space-y-5">
@@ -197,76 +141,12 @@ const shortcuts = [
 			</div>
 		</section>
 
-		<section>
-			<h2 class="max-w-3xl font-bold text-4xl">ShareX, minus the parts I don't need</h2>
-			<p class="mt-4 max-w-2xl text-lg text-muted-foreground">
-				ShareX can do nearly everything. This is only some of it. The bright ones are in Blink, and the rest aren't.
-			</p>
-			<ul class="features mt-8">
-				{shareXFeatures.map(([name, kept]) => (
-					<li class:list={[kept && "kept"]}>
-						{name}
-						{!kept && <span class="sr-only"> (not in Blink)</span>}
-					</li>
-				))}
-			</ul>
-		</section>
-
-		<section>
-			<h2 class="font-bold text-3xl">Four shortcuts, and you can change them</h2>
-
-			<ul class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-				{shortcuts.map(({ action, keys }) => (
-					<li class="flex flex-wrap items-center gap-4">
-						<span class="flex gap-2">
-							{keys.map((key) => (
-								<kbd class="keycap">{key}</kbd>
-							))}
-						</span>
-						{action}
-					</li>
-				))}
-			</ul>
-		</section>
-
-		<section>
-			<h2 class="max-w-2xl font-bold text-3xl">Every capture is copied. It can be filed and uploaded too.</h2>
-			<p class="mt-4 max-w-2xl text-lg text-muted-foreground">
-				Blink uploads to any S3-compatible storage and puts the link on your clipboard. You choose the path. Edit this
-				one:
-			</p>
-
-			<div class="mt-8 rounded-xl border bg-muted p-5 sm:p-8">
-				<label class="block text-sm" for="pattern">
-					Upload path
-				</label>
-				<input
-					autocapitalize="off"
-					autocomplete="off"
-					class="mt-2 w-full rounded-md border bg-background px-3 py-2.5 font-mono"
-					id="pattern"
-					spellcheck="false"
-					value="{year}/{month-name}/{random:8}.{extension}"
-				/>
-				<div class="mt-3 flex flex-wrap gap-2 font-mono text-xs" id="placeholders">
-					{["filename", "weekday", "unix", "uuid", "width", "random-hex:6"].map((name) => (
-						<button
-							class="cursor-pointer rounded border bg-background px-2 py-1 hover:border-accent"
-							data-placeholder={`{${name}}`}
-							type="button"
-						>{`{${name}}`}</button>
-					))}
-				</div>
-				<output class="mt-6 block break-all font-mono text-lg sm:text-2xl" for="pattern" id="pattern-output"></output>
-			</div>
-		</section>
-
 		<section class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center">
 			<div>
-				<h2 class="font-bold text-3xl">When a picture isn't enough</h2>
+				<h2 class="font-bold text-3xl">It records and uploads too</h2>
 				<p class="mt-4 text-lg text-muted-foreground">
-					Record a region or a window to MP4, with system audio and your microphone. Everything you save lands in a
-					library, by day, month or year.
+					Record a region or a window to MP4, with system audio and your microphone. Upload to any S3-compatible storage
+					and get the link on your clipboard.
 				</p>
 			</div>
 			<Screenshot
@@ -276,16 +156,6 @@ const shortcuts = [
 				widths={[640, 1280, 2000]}
 			/>
 		</section>
-
-		<figure>
-			<Screenshot
-				class="rounded-lg"
-				screenshot={region!}
-				sizes="(min-width: 1152px) 1104px, 100vw"
-				widths={[640, 1104, 1920]}
-			/>
-			<figcaption class="mt-3 text-muted-foreground text-sm">The real thing, on a real Plasma desktop.</figcaption>
-		</figure>
 
 		<section class="scroll-mt-8" id="install">
 			<h2 class="mb-6 font-bold text-3xl">Install Blink</h2>
@@ -391,63 +261,6 @@ const shortcuts = [
 		background: var(--border);
 	}
 
-	/* The frozen screen again: what's selected is bright, the rest is dimmed. */
-	.features {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.6rem;
-		font-size: clamp(1.15rem, 2.6vw, 1.75rem);
-	}
-
-	.features li {
-		border: 2px solid transparent;
-		padding: 0.15rem 0.6rem;
-		color: color-mix(in srgb, var(--muted-foreground) 62%, transparent);
-	}
-
-	.features .kept {
-		border-color: #3daee9;
-		background: var(--muted);
-		color: var(--foreground);
-		font-weight: 600;
-	}
-
-	.keycap {
-		min-width: 3rem;
-		border: 1px solid var(--border);
-		border-bottom-width: 5px;
-		border-radius: 0.6rem;
-		background: var(--muted);
-		padding: 0.6rem 0.9rem;
-		font-family: var(--font-mono);
-		text-align: center;
-	}
-
-	.capture {
-		flex: none;
-		width: 13rem;
-		font-size: 0.8rem;
-	}
-
-	.capture img {
-		width: 100%;
-		height: 6.5rem;
-		border-radius: 0.375rem;
-		background: color-mix(in srgb, var(--foreground) 8%, transparent);
-		object-fit: contain;
-	}
-
-	.capture button,
-	.capture a {
-		cursor: pointer;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	.pattern-error {
-		color: light-dark(#b3192b, #ff8a98);
-	}
-
 	@media (width < 40rem) {
 		.toolbar button {
 			width: 27px;
@@ -477,12 +290,10 @@ const shortcuts = [
 	const canvas = document.querySelector<HTMLCanvasElement>("#stage")!;
 	const context = canvas.getContext("2d")!;
 	const scene = document.createElement("canvas");
-	const library = document.querySelector<HTMLOListElement>("#library")!;
 	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 	const DRAG_THRESHOLD = 3;
 	const MAGNIFIER_CELLS = 15;
-	const MAX_CAPTURES = 8;
 	const HIGHLIGHT = "#3daee9";
 
 	/** Device pixels per CSS pixel; the canvas and every position here are in device pixels, as in the app. */
@@ -499,6 +310,7 @@ const shortcuts = [
 	let frame = 0;
 
 	const isDark = () => document.documentElement.classList.contains("dark");
+	const monospace = getComputedStyle(document.body).getPropertyValue("--font-mono");
 	const contains = (box: Box, { x, y }: Point) =>
 		x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height;
 
@@ -574,7 +386,7 @@ const shortcuts = [
 				["}", dark ? "#d8c9f5" : "#40305e"],
 			];
 			const text = Math.min(15 * u, editor.width / 25);
-			c.font = `${text}px ${getComputedStyle(document.querySelector("kbd")!).fontFamily}`;
+			c.font = `${text}px ${monospace}`;
 			for (const [index, [line, fill]] of lines.entries()) {
 				c.fillStyle = fill!;
 				c.fillText(line!, x + 16 * u, y + text * (1.7 + index * 1.45));
@@ -718,7 +530,7 @@ const shortcuts = [
 	}
 
 	function caption(text: string, x: number, y: number) {
-		context.font = `${12 * scale}px ${getComputedStyle(document.querySelector("kbd")!).fontFamily}`;
+		context.font = `${12 * scale}px ${monospace}`;
 		const width = context.measureText(text).width + 10 * scale;
 		const left = Math.max(0, Math.min(x, canvas.width - width));
 		context.fillStyle = "rgb(0 0 0 / 75%)";
@@ -782,11 +594,6 @@ const shortcuts = [
 		invalidate();
 	}
 
-	function fileName(now: Date) {
-		const pad = (value: number) => String(value).padStart(2, "0");
-		return `Blink_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-	}
-
 	function blink() {
 		if (reducedMotion.matches) return;
 		for (const [lid, from] of [
@@ -803,64 +610,9 @@ const shortcuts = [
 	}
 
 	function capture() {
-		const box = highlighted();
-		const width = Math.round(box.width);
-		const height = Math.round(box.height);
-		if (width < 1 || height < 1) return;
-
-		const output = document.createElement("canvas");
-		output.width = width;
-		output.height = height;
-		const c = output.getContext("2d")!;
-		c.translate(-Math.round(box.x), -Math.round(box.y));
-		c.drawImage(scene, 0, 0);
-		drawMarks(c);
 		blink();
 		marks = [];
 		invalidate();
-		output.toBlob((blob) => blob && void addToLibrary(blob, width, height), "image/png");
-	}
-
-	async function addToLibrary(blob: Blob, width: number, height: number) {
-		const name = `${fileName(new Date())}.png`;
-		const url = URL.createObjectURL(blob);
-		const item = document.createElement("li");
-		item.className = "capture";
-
-		const image = new Image();
-		image.src = url;
-		image.alt = `Capture of ${width} by ${height} pixels`;
-
-		const details = document.createElement("p");
-		details.textContent = `${width} × ${height}, ${Math.ceil(blob.size / 1000)} kB`;
-
-		const actions = document.createElement("p");
-		actions.style.cssText = "display: flex; gap: 0.75rem";
-		const copy = document.createElement("button");
-		copy.type = "button";
-		copy.textContent = "Copy";
-		copy.addEventListener("click", async () => {
-			await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-			copy.textContent = "Copied";
-		});
-		const save = document.createElement("a");
-		save.href = url;
-		save.download = name;
-		save.textContent = "Save";
-		actions.append(copy, save);
-
-		item.append(image, details, actions);
-		await image.decode();
-		document.querySelector("#library-empty")?.remove();
-		library.prepend(item);
-		while (library.children.length > MAX_CAPTURES) {
-			const last = library.lastElementChild!;
-			URL.revokeObjectURL(last.querySelector("img")!.src);
-			last.remove();
-		}
-
-		lastCapture = { height, width };
-		updatePattern();
 	}
 
 	function position(event: MouseEvent): Point {
@@ -974,67 +726,6 @@ const shortcuts = [
 		event.preventDefault();
 		invalidate();
 	});
-
-	// Upload path playground, with the app's placeholders.
-	const pattern = document.querySelector<HTMLInputElement>("#pattern")!;
-	const patternOutput = document.querySelector<HTMLOutputElement>("#pattern-output")!;
-	let lastCapture = { height: 1259, width: 1945 };
-
-	function randomFrom(alphabet: string, length: number) {
-		return Array.from(
-			crypto.getRandomValues(new Uint32Array(length)),
-			(value) => alphabet[value % alphabet.length],
-		).join("");
-	}
-
-	const digits = "0123456789";
-	const alphanumeric = `abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ${digits}`;
-
-	const placeholders: Record<string, (now: Date, length: number) => string> = {
-		day: (now) => String(now.getDate()).padStart(2, "0"),
-		extension: () => "png",
-		filename: fileName,
-		height: () => String(lastCapture.height),
-		hour: (now) => String(now.getHours()).padStart(2, "0"),
-		millisecond: (now) => String(now.getMilliseconds()).padStart(3, "0"),
-		minute: (now) => String(now.getMinutes()).padStart(2, "0"),
-		month: (now) => String(now.getMonth() + 1).padStart(2, "0"),
-		"month-name": (now) => now.toLocaleString("en", { month: "long" }),
-		random: (_, length) => randomFrom(alphanumeric, length),
-		"random-digits": (_, length) => randomFrom(digits, length),
-		"random-hex": (_, length) => randomFrom(`${digits}abcdef`, length),
-		second: (now) => String(now.getSeconds()).padStart(2, "0"),
-		unix: (now) => String(Math.floor(now.getTime() / 1000)),
-		uuid: () => randomFrom(`${digits}abcdef`, 32).replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12})$/, "$1-$2-4$3-a$4-$5"),
-		weekday: (now) => now.toLocaleString("en", { weekday: "long" }),
-		width: () => String(lastCapture.width),
-		year: (now) => String(now.getFullYear()),
-	};
-
-	function updatePattern() {
-		const now = new Date();
-		let unknown = "";
-		const path = pattern.value.replace(/\{([a-z-]+)(?::(\d+))?\}/g, (match, name: string, length?: string) => {
-			const expand = placeholders[name];
-			if (!expand) unknown ||= match;
-			return expand?.(now, Math.min(Number(length ?? 8), 64)) ?? match;
-		});
-		patternOutput.classList.toggle("pattern-error", unknown !== "" || path === "");
-		patternOutput.textContent = unknown
-			? `${unknown} isn't a placeholder shown here`
-			: path || "The path can't be empty";
-	}
-
-	pattern.addEventListener("input", updatePattern);
-	document.querySelector("#placeholders")!.addEventListener("click", (event) => {
-		const placeholder = (event.target as HTMLElement).dataset.placeholder;
-		if (!placeholder) return;
-		const start = pattern.selectionStart ?? pattern.value.length;
-		pattern.setRangeText(placeholder, start, pattern.selectionEnd ?? start, "end");
-		pattern.focus();
-		updatePattern();
-	});
-	updatePattern();
 
 	void document.fonts.ready.then(() => {
 		new ResizeObserver(layout).observe(canvas);
