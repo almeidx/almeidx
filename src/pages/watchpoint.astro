@@ -7,18 +7,38 @@ import LandingLayout from "@/layouts/landing-layout.astro";
 
 const [apps, performance] = projects.find((project) => project.page === "/watchpoint")!.screenshots!;
 
+/** Tabs of the Windows Task Manager, and where to find the same thing here. */
 const tabs = [
-	{ name: "Apps", text: "Processes grouped by the app they belong to, split into apps, background and system." },
-	{ name: "Processes", text: "Every process, with its PID, status, user and command line." },
-	{ name: "Performance", text: "History graphs for the CPU, memory and each disk, network adapter and GPU." },
-	{ name: "Services", text: "systemd services with their status. Start, stop and restart them." },
+	{ name: "Apps", text: "Grouped by app, and split into apps, background and system.", windows: "Processes" },
+	{ name: "Processes", text: "Every process, with its PID, status, user and command line.", windows: "Details" },
+	{ name: "Performance", text: "Graphs for the CPU, memory, disks, network and GPU.", windows: "Performance" },
+	{ name: "Services", text: "systemd's, to start, stop and restart.", windows: "Services" },
+];
+
+const savings = [
+	{
+		text: "Minimize the window and Watchpoint stops measuring until you come back. Try it on the one above.",
+		title: "Nobody's looking, so it stops",
+	},
+	{
+		text: "NVIDIA's library alone takes about 20 MB, so it's loaded only while GPU figures are on screen. Services are checked only while their tab is open.",
+		title: "It measures what you can see",
+	},
+	{
+		text: "Once it's running, each new reading reuses the memory of an earlier one instead of asking for more.",
+		title: "It reuses its memory",
+	},
+	{
+		text: "Native C++ and Qt, in a package smaller than most photos. There's no browser hiding inside.",
+		title: "There isn't much of it",
+	},
 ];
 ---
 
 <LandingLayout
-	description="A native Linux task manager modelled on the Windows one. See which app is using your CPU, memory, disk and GPU, and end it."
+	description="The Windows Task Manager, for Linux. Native, light, and laid out the way you remember. See what's using your CPU, memory, disk and GPU, and end it."
 	page="/watchpoint"
-	title="Watchpoint: a task manager for Linux"
+	title="Watchpoint: Task Manager for Linux"
 >
 	<section class="hero relative overflow-hidden px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
 		<canvas aria-hidden="true" class="pointer-events-none absolute inset-0 size-full" id="sparks"></canvas>
@@ -26,7 +46,7 @@ const tabs = [
 		<div class="relative mx-auto max-w-6xl">
 			<div class="flex items-center gap-6 sm:gap-10">
 				<h1 class="max-w-3xl font-extrabold text-5xl leading-[0.95] tracking-tight sm:text-7xl">
-					Something is eating your computer.
+					The Task Manager you know, on Linux.
 				</h1>
 
 				<svg aria-hidden="true" class="ml-auto hidden w-44 shrink-0 md:block" viewBox="48 48 160 160">
@@ -44,12 +64,19 @@ const tabs = [
 			</div>
 
 			<p class="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
-				Watchpoint shows you what, and lets you end it. This page is running a few tasks of its own, so try it on them.
-				The numbers below are measured, not made up.
+				Laid out like the one in Windows, and light enough to leave open. This page is running a few tasks of its own,
+				so try it on them. The numbers are measured, not made up.
 			</p>
 
 			<div class="monitor mt-10">
-				<div class="flex flex-wrap items-center gap-2 border-b px-4 py-3">
+				<div class="flex items-center border-b py-1 pr-1 pl-4 text-sm">
+					<span class="mr-auto">Watchpoint</span>
+					<button aria-expanded="true" class="minimize" id="minimize" type="button">
+						Minimize
+					</button>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2 border-b px-4 py-3" data-window-body>
 					<button class="button hungry-button" id="start-hungry" type="button">
 						Open one more tab
 					</button>
@@ -76,7 +103,7 @@ const tabs = [
 					</label>
 				</div>
 
-				<div class="grid lg:grid-cols-[5fr_6fr]">
+				<div class="grid lg:grid-cols-[5fr_6fr]" data-window-body>
 					<div class="border-b lg:border-r lg:border-b-0">
 						<table class="w-full text-left">
 							<thead class="text-muted-foreground text-sm">
@@ -138,7 +165,7 @@ const tabs = [
 					</div>
 				</div>
 
-				<p aria-live="polite" class="min-h-11 border-t px-4 py-3 text-sm" id="message">
+				<p aria-live="polite" class="min-h-11 px-4 py-3 text-sm" id="message">
 					Pick a task to end it.
 				</p>
 			</div>
@@ -147,7 +174,7 @@ const tabs = [
 
 	<div class="mx-auto max-w-6xl space-y-28 px-4 py-16 sm:px-6">
 		<section class="grid gap-8 md:grid-cols-[3fr_2fr] md:items-end">
-			<h2 class="font-bold text-4xl">On Windows you'd press Ctrl+Shift+Esc. This is that, for Linux.</h2>
+			<h2 class="font-bold text-4xl">If you know the Windows one, you know this one.</h2>
 			<div class="space-y-5">
 				<a class="button big" href="#install">
 					Install Watchpoint
@@ -164,11 +191,40 @@ const tabs = [
 				widths={[640, 1104, 1800]}
 			/>
 
-			<dl class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-				{tabs.map(({ name, text }) => (
-					<div class="tab-note pt-3">
-						<dt class="font-bold text-xl">{name}</dt>
-						<dd class="mt-1 text-muted-foreground">{text}</dd>
+			<table class="tabs-table mt-12 w-full text-left text-lg">
+				<thead class="text-muted-foreground text-sm">
+					<tr>
+						<th class="font-normal" scope="col">
+							In Windows
+						</th>
+						<th class="font-normal" scope="col">
+							In Watchpoint
+						</th>
+						<th class="hidden font-normal md:table-cell" scope="col">
+							What's there
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{tabs.map(({ name, text, windows }) => (
+						<tr>
+							<td>{windows}</td>
+							<th scope="row">{name}</th>
+							<td class="hidden text-muted-foreground md:table-cell">{text}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+			<p class="mt-4 text-muted-foreground">There's no App history, Startup apps or Users tab.</p>
+		</section>
+
+		<section>
+			<h2 class="max-w-3xl font-bold text-4xl">A task manager shouldn't be the thing slowing you down</h2>
+			<dl class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
+				{savings.map(({ text, title }) => (
+					<div class="saving pl-5">
+						<dt class="font-bold text-xl">{title}</dt>
+						<dd class="mt-1 text-lg text-muted-foreground">{text}</dd>
 					</div>
 				))}
 			</dl>
@@ -293,8 +349,31 @@ const tabs = [
 		text-align: right;
 	}
 
-	.tab-note {
-		border-top: 3px solid var(--graph);
+	.minimize {
+		cursor: pointer;
+		border-radius: 0.35rem;
+		padding: 0.35rem 0.8rem;
+	}
+
+	.minimize:hover {
+		background: color-mix(in srgb, var(--graph) 18%, transparent);
+	}
+
+	.monitor.minimized [data-window-body] {
+		display: none;
+	}
+
+	[data-window-body] {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.tabs-table :is(td, th) {
+		border-bottom: 1px solid var(--border);
+		padding: 0.7rem 1rem 0.7rem 0;
+	}
+
+	.saving {
+		border-left: 4px solid var(--graph);
 	}
 </style>
 
@@ -520,6 +599,7 @@ const tabs = [
 
 	let frame = 0;
 	let visible = true;
+	let minimized = false;
 
 	function tick(now: number) {
 		frame = 0;
@@ -543,16 +623,33 @@ const tabs = [
 	let timer = 0;
 	function schedule() {
 		clearInterval(timer);
-		if (interval && visible) timer = window.setInterval(() => sample(performance.now()), interval);
+		if (interval && visible && !minimized) timer = window.setInterval(() => sample(performance.now()), interval);
+	}
+
+	/** Starts measuring afresh: what was counted while nobody looked would show up as one big spike. */
+	function resume() {
+		lastSample = performance.now();
+		for (const task of tasks) task.cost = 0;
+		schedule();
 	}
 
 	new IntersectionObserver(([entry]) => {
 		visible = entry!.isIntersecting;
-		lastSample = performance.now();
-		for (const task of tasks) task.cost = 0;
-		schedule();
+		resume();
 		wake();
 	}).observe(document.querySelector(".hero")!);
+
+	const minimizeButton = document.querySelector<HTMLButtonElement>("#minimize")!;
+	minimizeButton.addEventListener("click", () => {
+		minimized = !minimized;
+		document.querySelector(".monitor")!.classList.toggle("minimized", minimized);
+		minimizeButton.ariaExpanded = String(!minimized);
+		minimizeButton.textContent = minimized ? "Restore" : "Minimize";
+		message.textContent = minimized
+			? "Minimized, so it stopped measuring. The real one does that too."
+			: "Back, and measuring again.";
+		resume();
+	});
 
 	endButton.addEventListener("click", endSelected);
 	suspendButton.addEventListener("click", toggleSelected);
