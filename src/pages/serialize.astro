@@ -2,16 +2,27 @@
 import ExternalLink from "@/components/external-link.astro";
 import LandingLayout from "@/layouts/landing-layout.astro";
 
-const alphabet = [
-	{ letter: "s", meaning: "a string, and how many bytes long it is", sample: 's:5:"hello";' },
-	{ letter: "i", meaning: "a whole number", sample: "i:42;" },
-	{ letter: "d", meaning: "a number with a point", sample: "d:9.5;" },
-	{ letter: "b", meaning: "true or false", sample: "b:1;" },
-	{ letter: "N", meaning: "nothing at all", sample: "N;" },
-	{ letter: "a", meaning: "an array, and how many entries it has", sample: 'a:1:{i:0;s:2:"hi";}' },
-	{ letter: "O", meaning: "an object, with its class name", sample: 'O:4:"Cart":1:{s:5:"total";i:3;}' },
-	{ letter: "E", meaning: "one case of an enum", sample: 'E:11:"Suit:Hearts";' },
-	{ letter: "R", meaning: "the same value as an earlier one", sample: "R:2;" },
+const before = "https://old-shop.test/logo.png";
+const after = "https://shop.example.com/logo.png";
+const stored = Buffer.byteLength(before);
+const actual = Buffer.byteLength(after);
+
+const steps = [
+	{ length: stored, text: before, title: "What PHP stored", verdict: `${stored} is the length of the text.` },
+	{
+		length: stored,
+		state: "bad",
+		text: after,
+		title: "Changed by hand",
+		verdict: `The text is ${actual} long now, so PHP refuses to read it.`,
+	},
+	{
+		length: actual,
+		state: "good",
+		text: after,
+		title: "Changed in Serialize",
+		verdict: "The number is updated for you, and PHP reads it fine.",
+	},
 ];
 ---
 
@@ -20,119 +31,61 @@ const alphabet = [
 	page="/serialize"
 	title="Serialize: edit PHP serialized data safely"
 >
-	<section class="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 sm:pt-14">
-		<div class="grid items-end gap-x-14 gap-y-5 lg:grid-cols-[3fr_2fr]">
-			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">PHP counts every letter.</h1>
-			<p class="text-lg text-muted-foreground sm:text-xl">
-				Serialized data stores the length of each string next to it. Change the text and forget the number, and PHP
-				throws the whole thing away. Serialize does the counting.
+	<section class="mx-auto max-w-6xl px-4 pt-10 pb-20 sm:px-6 sm:pt-16">
+		<h1 class="max-w-4xl font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">
+			Edit PHP serialized data without breaking it.
+		</h1>
+		<p class="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+			PHP writes the length of every string next to it. Change one without the other and PHP can't read it. Serialize
+			keeps them in step.
+		</p>
+		<a
+			class="mt-8 inline-block rounded-lg bg-foreground px-6 py-3 font-bold text-background no-underline"
+			href="https://serialize.almeidx.dev"
+			rel="noopener noreferrer"
+			target="_blank"
+		>
+			Open Serialize
+		</a>
+	</section>
+
+	<section class="border-y bg-muted">
+		<ol class="mx-auto max-w-6xl space-y-12 px-4 py-20 sm:px-6">
+			{steps.map(({ length, state, text, title, verdict }) => (
+				<li>
+					<h2 class="font-bold text-xl">{title}</h2>
+					<p class="wire mt-2">
+						<span class="dim">s:</span>
+						<b class:list={["length", state]}>{length}</b>
+						<span class="dim">:"</span>
+						{text}
+						<span class="dim">";</span>
+					</p>
+					<p class="mt-2 text-lg text-muted-foreground">{verdict}</p>
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<section class="mx-auto grid max-w-6xl gap-x-12 gap-y-10 px-4 py-20 sm:px-6 md:grid-cols-3">
+		<div>
+			<h2 class="font-bold text-2xl">See what's in there</h2>
+			<p class="mt-2 text-muted-foreground">
+				Paste it in and get a tree you can read. Change values and types, or add and delete entries.
 			</p>
 		</div>
-
-		<div aria-label="Serialized value" class="wire mt-12" id="wire" role="group"></div>
-
-		<div class="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-[3fr_2fr]">
-			<div class="tree" id="tree"></div>
-			<div class="lg:pt-2">
-				<p aria-live="polite" class="min-h-20 text-lg" id="explain">
-					Edit a value on the left and watch its number.
-				</p>
-				<div class="mt-4 flex flex-wrap gap-3">
-					<a class="cta" href="https://serialize.almeidx.dev" rel="noopener noreferrer" target="_blank">
-						Open Serialize
-					</a>
-					<button class="cta quiet" id="copy" type="button">
-						Copy the string
-					</button>
-				</div>
-			</div>
+		<div>
+			<h2 class="font-bold text-2xl">To JSON, and back</h2>
+			<p class="mt-2 text-muted-foreground">
+				Class names, private properties, references and enums all survive the trip.
+			</p>
 		</div>
-	</section>
-
-	<section class="bg-foreground text-background">
-		<div class="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-			<h2 class="max-w-3xl font-extrabold text-4xl leading-tight sm:text-5xl">
-				This is how a site loses its settings when it moves to a new domain.
-			</h2>
-			<div class="mt-8 flex flex-wrap items-end gap-4">
-				<label>
-					Replace
-					<input
-						autocapitalize="off"
-						autocomplete="off"
-						class="swap"
-						id="find"
-						spellcheck="false"
-						value="old-shop.test"
-					/>
-				</label>
-				<label>
-					with
-					<input
-						autocapitalize="off"
-						autocomplete="off"
-						class="swap"
-						id="replace"
-						spellcheck="false"
-						value="shop.example.com"
-					/>
-				</label>
-			</div>
-
-			<div class="mt-10 grid gap-10 md:grid-cols-2">
-				<div>
-					<h3 class="font-bold text-xl">Find and replace in the database</h3>
-					<div class="sample mt-3" id="naive"></div>
-					<p class="mt-3 text-lg" id="naive-verdict"></p>
-				</div>
-				<div>
-					<h3 class="font-bold text-xl">Edit it in Serialize</h3>
-					<div class="sample mt-3" id="correct"></div>
-					<p class="mt-3 text-lg">
-						Every number is right, so <code class="font-mono">unserialize()</code> reads it back.
-					</p>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-		<h2 class="font-extrabold text-4xl">Learn to read it in one minute</h2>
-		<dl class="mt-8">
-			{alphabet.map(({ letter, meaning, sample }) => (
-				<div class="letter-row">
-					<dt class="letter">{letter}</dt>
-					<dd class="text-xl">{meaning}</dd>
-					<dd class="font-mono text-muted-foreground">
-						<code>{sample}</code>
-					</dd>
-				</div>
-			))}
-		</dl>
-	</section>
-
-	<section class="border-t">
-		<div class="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-4 py-20 sm:px-6 md:grid-cols-3">
-			<div>
-				<h2 class="font-bold text-2xl">To JSON, and back</h2>
-				<p class="mt-2 text-lg text-muted-foreground">
-					Class names, private properties, references, enums and binary strings all survive the trip. JSON has no words
-					for them, so they travel in <code class="font-mono">__php_*</code> keys.
-				</p>
-			</div>
-			<div>
-				<h2 class="font-bold text-2xl">Safe with customer data</h2>
-				<p class="mt-2 text-lg text-muted-foreground">
-					Everything runs in your browser. What you paste isn't uploaded, and isn't stored.
-				</p>
-			</div>
-			<div>
-				<h2 class="font-bold text-2xl">Room for the big ones</h2>
-				<p class="mt-2 text-lg text-muted-foreground">
-					Up to a million entries, nested 512 deep. The{" "}
-					<ExternalLink href="https://github.com/almeidx/serialize">source</ExternalLink> is AGPL-3.0.
-				</p>
-			</div>
+		<div>
+			<h2 class="font-bold text-2xl">Safe with customer data</h2>
+			<p class="mt-2 text-muted-foreground">
+				Everything runs in your browser. What you paste isn't uploaded or stored. The{" "}
+				<ExternalLink href="https://github.com/almeidx/serialize">source</ExternalLink> is AGPL-3.0.
+			</p>
 		</div>
 	</section>
 </LandingLayout>
@@ -145,423 +98,31 @@ const alphabet = [
 		--muted-foreground: light-dark(#50557f, #a2a8d6);
 		--border: light-dark(#c3c8f3, #31366a);
 		--accent: light-dark(#4a55c4, #aab4ff);
-		--length: light-dark(#a85a00, #ffc24d);
-		--string: light-dark(#27309a, #c9cfff);
-		--bad: #ff6b6b;
 	}
 
 	.wire {
 		font-family: var(--font-mono);
-		font-size: clamp(1.1rem, 2.6vw, 2.1rem);
-		line-height: 1.55;
-		word-break: break-all;
+		font-size: clamp(1.15rem, 3vw, 2.2rem);
+		line-height: 1.4;
+		overflow-wrap: anywhere;
 	}
 
-	.wire span,
-	.sample span {
+	.dim {
+		opacity: 0.5;
+	}
+
+	.length {
 		border-radius: 0.2em;
+		padding-inline: 0.15em;
 	}
 
-	.t-letter {
-		color: var(--accent);
-		font-weight: 700;
-	}
-
-	.t-length {
-		color: var(--length);
-		font-weight: 700;
-	}
-
-	.t-punctuation {
-		opacity: 0.45;
-	}
-
-	.wire .lit {
-		background: color-mix(in srgb, var(--accent) 24%, transparent);
-	}
-
-	.wire .changed {
-		animation: changed 0.9s;
-	}
-
-	@keyframes changed {
-		from {
-			background: var(--length);
-			color: var(--background);
-		}
-	}
-
-	.field {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 0.9rem;
-		border-radius: 0.5rem;
-		padding: 0.4rem 0.7rem;
-	}
-
-	.field:hover,
-	.field:focus-within {
-		background: var(--muted);
-	}
-
-	.field .key {
-		min-width: 6.5rem;
-		font-family: var(--font-mono);
-	}
-
-	.field input:not([type="checkbox"]) {
-		min-width: 0;
-		flex: 1 1 10rem;
-		border-bottom: 2px solid var(--border);
-		padding: 0.25rem 0.1rem;
-		font-family: var(--font-mono);
-	}
-
-	.field input:focus-visible {
-		border-color: var(--accent);
-		outline: none;
-	}
-
-	.field input[type="checkbox"] {
-		width: 1.2rem;
-		height: 1.2rem;
-	}
-
-	.nested {
-		margin-left: 1.2rem;
-		border-left: 2px solid var(--border);
-		padding-left: 0.6rem;
-	}
-
-	.nested .key {
-		min-width: 1.5rem;
-	}
-
-	.small {
-		cursor: pointer;
-		color: var(--muted-foreground);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	.cta {
-		cursor: pointer;
-		border: 2px solid var(--foreground);
-		border-radius: 0.6rem;
-		background: var(--foreground);
-		padding: 0.6rem 1.3rem;
-		color: var(--background);
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.cta.quiet {
-		background: none;
-		color: var(--foreground);
-	}
-
-	.swap {
-		display: block;
-		width: min(20rem, 80vw);
-		border-bottom: 2px solid currentColor;
-		padding: 0.3rem 0;
-		font-family: var(--font-mono);
-		font-size: 1.2rem;
-	}
-
-	.sample {
-		font-family: var(--font-mono);
-		font-size: 1.05rem;
-		line-height: 1.7;
-		word-break: break-all;
-	}
-
-	/* These sit on the inverted band, where the page's own colours are swapped. */
-	.sample .t-letter {
-		color: light-dark(#aab4ff, #4a55c4);
-	}
-
-	.sample .t-length {
-		color: light-dark(#ffc24d, #a85a00);
-	}
-
-	.sample .wrong {
-		background: var(--bad);
-		padding-inline: 0.2em;
+	.length.bad {
+		background: #ff6b6b;
 		color: #2b0000;
 	}
 
-	.letter-row {
-		display: grid;
-		grid-template-columns: 4.5rem 1fr 1fr;
-		align-items: center;
-		gap: 1rem;
-		border-top: 1px solid var(--border);
-		padding-block: 0.6rem;
-	}
-
-	.letter {
-		color: var(--accent);
-		font-family: var(--font-mono);
-		font-size: 3rem;
-		font-weight: 700;
-		line-height: 1.1;
-	}
-
-	@media (width < 48rem) {
-		.letter-row {
-			grid-template-columns: 3.5rem 1fr;
-		}
-
-		.letter {
-			grid-row: span 2;
-		}
-
-		.letter-row dd:last-child {
-			grid-column: 2;
-			overflow-wrap: anywhere;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.wire .changed {
-			animation: none;
-		}
+	.length.good {
+		background: #5fd68b;
+		color: #002b12;
 	}
 </style>
-
-<script>
-	type Value =
-		| { entries: [key: number | string, value: Value][]; type: "array" }
-		| { type: "bool"; value: boolean }
-		| { type: "int"; value: number }
-		| { type: "string"; value: string };
-
-	/** A piece of the serialized text. `id` names the value it belongs to. */
-	interface Token {
-		id: string;
-		kind: "length" | "letter" | "punctuation" | "text";
-		text: string;
-	}
-
-	const byteLength = (text: string) => new TextEncoder().encode(text).length;
-
-	function tokenize(value: Value, id = "root"): Token[] {
-		const token = (kind: Token["kind"], text: string): Token => ({ id, kind, text });
-		switch (value.type) {
-			case "array":
-				return [
-					token("letter", "a"),
-					token("punctuation", ":"),
-					token("length", String(value.entries.length)),
-					token("punctuation", ":{"),
-					...value.entries.flatMap(([key, child]) => {
-						const childId = `${id}.${key}`;
-						const keyValue: Value =
-							typeof key === "number" ? { type: "int", value: key } : { type: "string", value: key };
-						return [...tokenize(keyValue, childId), ...tokenize(child, childId)];
-					}),
-					token("punctuation", "}"),
-				];
-			case "string":
-				return [
-					token("letter", "s"),
-					token("punctuation", ":"),
-					token("length", String(byteLength(value.value))),
-					token("punctuation", ':"'),
-					token("text", value.value),
-					token("punctuation", '";'),
-				];
-			case "bool":
-			case "int":
-				return [
-					token("letter", value.type === "int" ? "i" : "b"),
-					token("punctuation", ":"),
-					token("text", String(Number(value.value))),
-					token("punctuation", ";"),
-				];
-		}
-	}
-
-	function renderTokens(tokens: Token[]) {
-		return tokens.map(({ id, kind, text }) => {
-			const span = document.createElement("span");
-			span.className = `t-${kind}`;
-			span.dataset.id = id;
-			span.textContent = text;
-			return span;
-		});
-	}
-
-	const hours: Value = {
-		entries: [
-			[0, { type: "string", value: "Mon to Fri, 9 to 18" }],
-			[1, { type: "string", value: "Sat, 10 to 14" }],
-		],
-		type: "array",
-	};
-	const root: Value = {
-		entries: [
-			["url", { type: "string", value: "https://old-shop.test" }],
-			["name", { type: "string", value: "Café Central" }],
-			["tables", { type: "int", value: 12 }],
-			["open", { type: "bool", value: true }],
-			["hours", hours],
-		],
-		type: "array",
-	};
-
-	const wire = document.querySelector<HTMLDivElement>("#wire")!;
-	const tree = document.querySelector<HTMLDivElement>("#tree")!;
-	const explain = document.querySelector<HTMLParagraphElement>("#explain")!;
-
-	function light(id: string | undefined) {
-		for (const span of wire.children) span.classList.toggle("lit", (span as HTMLElement).dataset.id === id);
-	}
-
-	function renderWire(changedId = "") {
-		const before = new Map(
-			[...wire.querySelectorAll<HTMLElement>(".t-length")].map((span, index) => [
-				`${span.dataset.id}#${index}`,
-				span.textContent,
-			]),
-		);
-		wire.replaceChildren(...renderTokens(tokenize(root)));
-		for (const [index, span] of [...wire.querySelectorAll<HTMLElement>(".t-length")].entries()) {
-			const previous = before.get(`${span.dataset.id}#${index}`);
-			if (previous !== undefined && previous !== span.textContent) span.classList.add("changed");
-		}
-		if (changedId) light(changedId);
-	}
-
-	function describe(value: Value) {
-		if (value.type !== "string") return "";
-		const letters = [...value.value].length;
-		const bytes = byteLength(value.value);
-		return letters === bytes
-			? `${bytes} ${bytes === 1 ? "letter" : "letters"}, so PHP expects ${bytes}.`
-			: `${letters} letters, but ${bytes} bytes. PHP counts bytes, and accents and emoji take more than one.`;
-	}
-
-	function field(key: number | string, value: Exclude<Value, { type: "array" }>, id: string) {
-		const row = document.createElement("div");
-		row.className = "field";
-		const label = document.createElement("label");
-		label.className = "key";
-		label.textContent = String(key);
-		const input = document.createElement("input");
-		input.id = `field-${id.replaceAll(".", "-")}`;
-		label.htmlFor = input.id;
-		input.autocomplete = "off";
-		input.spellcheck = false;
-
-		if (value.type === "bool") {
-			input.type = "checkbox";
-			input.checked = value.value;
-		} else {
-			input.type = value.type === "int" ? "number" : "text";
-			input.value = String(value.value);
-		}
-		input.addEventListener("input", () => {
-			if (value.type === "bool") value.value = input.checked;
-			else if (value.type === "int") value.value = Math.trunc(input.valueAsNumber) || 0;
-			else value.value = input.value;
-			renderWire(id);
-			explain.textContent = describe(value) || "No length to keep here, so nothing else changes.";
-		});
-		row.addEventListener("pointerenter", () => light(id));
-		row.addEventListener("pointerleave", () => light(undefined));
-		row.addEventListener("focusin", () => {
-			light(id);
-			if (value.type === "string") explain.textContent = describe(value);
-		});
-		row.append(label, input);
-		return row;
-	}
-
-	function renderTree() {
-		tree.replaceChildren();
-		if (root.type !== "array" || hours.type !== "array") return;
-		for (const [key, value] of root.entries) {
-			if (value.type !== "array") {
-				tree.append(field(key, value, `root.${key}`));
-				continue;
-			}
-			const heading = document.createElement("div");
-			heading.className = "field";
-			const label = document.createElement("span");
-			label.className = "key";
-			label.textContent = String(key);
-			const add = document.createElement("button");
-			add.type = "button";
-			add.className = "small";
-			add.textContent = "Add an entry";
-			add.addEventListener("click", () => {
-				hours.entries.push([hours.entries.length, { type: "string", value: "Sun, closed" }]);
-				renderTree();
-				renderWire(`root.${key}`);
-				explain.textContent = `The array now says ${hours.entries.length}, because it has ${hours.entries.length} entries.`;
-			});
-			heading.append(label, add);
-
-			const nested = document.createElement("div");
-			nested.className = "nested";
-			for (const [index, child] of value.entries) {
-				if (child.type === "array") continue;
-				const row = field(index, child, `root.${key}.${index}`);
-				const remove = document.createElement("button");
-				remove.type = "button";
-				remove.className = "small";
-				remove.textContent = "Remove";
-				remove.ariaLabel = `Remove entry ${index}`;
-				remove.addEventListener("click", () => {
-					hours.entries = hours.entries
-						.filter(([other]) => other !== index)
-						.map(([, entry], position) => [position, entry]);
-					renderTree();
-					renderWire(`root.${key}`);
-					explain.textContent = `${hours.entries.length} left. The array's own count went down too.`;
-				});
-				row.append(remove);
-				nested.append(row);
-			}
-			tree.append(heading, nested);
-		}
-	}
-
-	document.querySelector("#copy")!.addEventListener("click", async (event) => {
-		await navigator.clipboard.writeText(wire.textContent);
-		(event.target as HTMLElement).textContent = "Copied";
-	});
-
-	// The migration demo: the same replacement, with and without recounting.
-	const original = "https://old-shop.test/logo.png";
-	const find = document.querySelector<HTMLInputElement>("#find")!;
-	const replace = document.querySelector<HTMLInputElement>("#replace")!;
-
-	function renderMigration() {
-		const replaced = find.value ? original.replaceAll(find.value, replace.value) : original;
-		const tokens = tokenize({ entries: [["logo", { type: "string", value: replaced }]], type: "array" });
-		document.querySelector("#correct")!.replaceChildren(...renderTokens(tokens));
-
-		const stored = byteLength(original);
-		const actual = byteLength(replaced);
-		const naive = renderTokens(tokens);
-		const length = naive.findLast((span) => span.className === "t-length")!;
-		length.textContent = String(stored);
-		length.classList.toggle("wrong", stored !== actual);
-		document.querySelector("#naive")!.replaceChildren(...naive);
-		document.querySelector("#naive-verdict")!.textContent =
-			stored === actual
-				? "Same length, so you got away with it. This time."
-				: `It says ${stored}, but the address is now ${actual} long. unserialize() returns false, and the setting is gone.`;
-	}
-
-	find.addEventListener("input", renderMigration);
-	replace.addEventListener("input", renderMigration);
-
-	renderTree();
-	renderWire();
-	renderMigration();
-</script>
