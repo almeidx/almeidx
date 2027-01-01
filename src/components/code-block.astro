@@ -1,0 +1,28 @@
+---
+import { Code } from "astro:components";
+
+interface Props {
+	class?: string;
+	code: string;
+}
+
+const { class: className, code } = Astro.props;
+---
+
+<div class:list={["code-block", className]}>
+	<Code code={code} defaultColor="light-dark()" lang="ts" themes={{ dark: "github-dark", light: "github-light" }} />
+</div>
+
+<style is:global>
+	.code-block > pre {
+		overflow-x: auto;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--muted) !important;
+		padding: 1rem;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		line-height: 1.7;
+		tab-size: 2;
+	}
+</style>

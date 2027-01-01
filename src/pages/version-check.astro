@@ -1,0 +1,155 @@
+---
+import CodeBlock from "@/components/code-block.astro";
+import Facts from "@/components/facts.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const code = `import { createVersionChecker } from "@almeidx/version-check";
+import buildId from "virtual:version-check/build-id";
+
+const checker = createVersionChecker({ currentVersion: buildId });
+
+checker.subscribe((state) => {
+	if (state.updateAvailable) notice.hidden = false;
+});
+
+checker.start();`;
+
+const facts = [
+	{
+		text: "Every 30 minutes, and when someone comes back to the tab or the network returns. You can change all of it.",
+		title: "It checks when it matters",
+	},
+	{ text: "While a tab is hidden it doesn't ask your server anything.", title: "Quiet in the background" },
+	{
+		text: "You get told there's an update. What to show, and when to reload, is up to you.",
+		title: "No design of its own",
+	},
+];
+
+const packages = [
+	{ name: "@almeidx/version-check", target: "Any site" },
+	{ name: "@almeidx/version-check @almeidx/version-check-vite", target: "Vite 6 or newer" },
+	{ name: "@almeidx/version-check-react", target: "React 18.3 or newer" },
+	{ name: "@almeidx/version-check-next", target: "Next.js 15 or newer" },
+	{ name: "@almeidx/version-check-vue", target: "Vue 3.4 or newer" },
+];
+---
+
+<LandingLayout
+	description="Notice from an open tab that you've deployed a new version of your site, and ask people to refresh. For plain JavaScript, Vite, React, Next.js and Vue."
+	heading="Tell open tabs there's a new version."
+	lede="Someone who leaves your site open keeps running the old code after you deploy. Version Check notices, so you can ask them to refresh."
+	license="Apache-2.0"
+	page="/version-check"
+	title="Version Check: tell open tabs to refresh"
+>
+	<section>
+		<h2 class="sr-only">Try it</h2>
+		<div class="overflow-hidden rounded-lg border">
+			<p class="flex justify-between gap-4 border-b bg-muted px-4 py-2 font-mono text-xs">
+				<span>shop.example</span>
+				<span>
+					running <b id="running">3f9c1a7</b>
+				</span>
+			</p>
+			<div aria-live="polite" class="relative grid h-44 place-items-center px-4">
+				<p class="pt-8 text-muted-foreground">A tab someone opened this morning.</p>
+				<p
+					class="absolute inset-x-0 top-0 flex items-center justify-between gap-4 border-b bg-accent/10 px-4 py-2 text-sm"
+					hidden
+					id="notice"
+				>
+					There's a new version.
+					<button
+						class="cursor-pointer font-semibold underline decoration-accent underline-offset-4"
+						id="refresh"
+						type="button"
+					>
+						Refresh
+					</button>
+				</p>
+			</div>
+		</div>
+
+		<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+			<button
+				class="cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+				id="deploy"
+				type="button"
+			>
+				Deploy a new version
+			</button>
+			<p class="text-muted-foreground text-sm">
+				The server has{" "}
+				<span class="font-mono" id="deployed">
+					3f9c1a7
+				</span>
+				. This is the real library, set to check every 2 seconds.
+			</p>
+		</div>
+	</section>
+
+	<Facts facts={facts} />
+
+	<section>
+		<h2 class="font-bold text-2xl">This site uses it</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			Leave the <a href="/">homepage</a> open while I deploy, and a line in its footer says so. It takes these few
+			lines. The Vite plugin provides the build's ID, and puts the newest one at{" "}
+			<a href="/version.json">/version.json</a>.
+		</p>
+		<CodeBlock class="mt-5" code={code} />
+	</section>
+
+	<div slot="install">
+		<dl class="border-b">
+			{packages.map(({ name, target }) => (
+				<div class="grid items-baseline gap-x-6 gap-y-1 border-t py-3 sm:grid-cols-[11rem_1fr]">
+					<dt>{target}</dt>
+					<dd class="wrap-anywhere font-mono text-sm">npm install {name}</dd>
+				</div>
+			))}
+		</dl>
+		<p class="mt-3 text-sm">
+			Without one of these frameworks, <code class="font-mono">version-check generate</code> writes the version file
+			when you build.
+		</p>
+	</div>
+</LandingLayout>
+
+<script>
+	import { createVersionChecker, type VersionChecker } from "@almeidx/version-check";
+
+	const notice = document.querySelector<HTMLElement>("#notice")!;
+	const running = document.querySelector("#running")!;
+	const deployed = document.querySelector("#deployed")!;
+
+	let checker: VersionChecker<string> | undefined;
+
+	/** What loading the page does: run whatever is deployed right now. */
+	function load() {
+		checker?.stop();
+		notice.hidden = true;
+		running.textContent = deployed.textContent;
+
+		checker = createVersionChecker({
+			currentVersion: running.textContent,
+			fetcher: async () => deployed.textContent,
+			intervalMs: 2000,
+		});
+		checker.subscribe((state) => {
+			if (state.updateAvailable) notice.hidden = false;
+		});
+		checker.start();
+	}
+
+	document.querySelector("#deploy")!.addEventListener("click", () => {
+		const bytes = crypto.getRandomValues(new Uint8Array(4));
+		deployed.textContent = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"))
+			.join("")
+			.slice(0, 7);
+	});
+	document.querySelector("#refresh")!.addEventListener("click", load);
+
+	load();
+</script>

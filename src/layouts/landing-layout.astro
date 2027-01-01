@@ -6,6 +6,8 @@ import ThemeToggle from "@/components/theme-toggle.astro";
 import { projects } from "@/data/projects";
 
 interface Props {
+	/** Names the button and the section that say how to get the project. */
+	action?: string;
 	description: string;
 	heading: string;
 	lede: string;
@@ -23,6 +25,7 @@ if (!project) {
 	throw new Error(`No project has the page ${page}`);
 }
 
+const { action = `Install ${project.title}` } = Astro.props;
 const others = projects.filter((candidate) => candidate.page && candidate !== project);
 ---
 
@@ -58,16 +61,16 @@ const others = projects.filter((candidate) => candidate.page && candidate !== pr
 						class="rounded-md bg-accent px-5 py-2.5 font-semibold text-background no-underline transition-opacity hover:opacity-90"
 						href="#install"
 					>
-						Install {project.title}
+						{action}
 					</a>
-					<ReleaseLine class="text-muted-foreground" license={license} repo={project.repo} />
+					<ReleaseLine class="text-muted-foreground" license={license} project={project} />
 				</div>
 
 				<div class="mt-12 space-y-16">
 					<slot />
 
 					<section class="scroll-mt-8" id="install">
-						<h2 class="mb-4 font-bold text-2xl">Install {project.title}</h2>
+						<h2 class="mb-4 font-bold text-2xl">{action}</h2>
 						<slot name="install" />
 					</section>
 				</div>
