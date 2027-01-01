@@ -1,7 +1,7 @@
 ---
 import ExternalLink from "@/components/external-link.astro";
+import Facts from "@/components/facts.astro";
 import Install from "@/components/install.astro";
-import ReleaseLine from "@/components/release-line.astro";
 import LandingLayout from "@/layouts/landing-layout.astro";
 
 const crontab = `# Paste your own
@@ -40,6 +40,17 @@ const events = [
 	["long_run", "It's still going, and by now it should have finished."],
 ];
 
+const facts = [
+	{
+		text: "If Uatu's config, disk, database or network breaks, your job still runs. Cron gets the same output and the same exit code as before.",
+		title: "It stays out of the way",
+	},
+	{
+		text: "Your crontab stays where it is, and cron still decides when things run. Uatu goes in front of the command. Take it out and you have plain cron again.",
+		title: "It adds to cron",
+	},
+];
+
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
 
 /** Outline of the open eye. */
@@ -48,25 +59,14 @@ const lids = "M-490 0 Q0 -440 490 0 Q0 440 -490 0Z";
 
 <LandingLayout
 	description="One message a day for all your cron jobs, on Discord or by email. Failures right away, and the output of every run kept in case you need it."
+	heading="Cron runs it. Who's watching?"
+	lede="Uatu wraps the jobs you already have. You get one report a day covering all of them, and a message right away when one fails."
+	license="Apache-2.0"
 	page="/uatu"
 	title="Uatu: keep an eye on your cron jobs"
 >
-	<section class="px-4 pt-8 sm:px-6 sm:pt-12">
-		<div class="mx-auto max-w-4xl text-center">
-			<h1 class="font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">Cron runs it. Who's watching?</h1>
-			<p class="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-				Uatu wraps the jobs you already have. You get one report a day covering all of them, and a message right away
-				when one fails.
-			</p>
-		</div>
-
-		<svg
-			aria-labelledby="eye-title"
-			class="eye mx-auto block w-full max-w-6xl"
-			id="eye"
-			role="img"
-			viewBox="-500 -245 1000 490"
-		>
+	<div>
+		<svg aria-labelledby="eye-title" class="eye block w-full" id="eye" role="img" viewBox="-500 -245 1000 490">
 			<title id="eye-title">A clock face inside an eye, with a mark for every time the jobs below run</title>
 			<defs>
 				<clipPath id="lids">
@@ -103,71 +103,73 @@ const lids = "M-490 0 Q0 -440 490 0 Q0 440 -490 0Z";
 			<use href="#eyeball"></use>
 			<path class="rim" d={lids}></path>
 		</svg>
-	</section>
+	</div>
 
-	<section class="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-		<div class="grid gap-6 lg:grid-cols-2">
+	<section>
+		<div class="grid gap-4 md:grid-cols-2">
 			<div class="min-w-0">
-				<label class="font-bold text-xl" for="crontab">
+				<label class="font-semibold" for="crontab">
 					Your crontab
 				</label>
 				<textarea
 					autocapitalize="off"
 					autocomplete="off"
-					class="sheet mt-3"
+					class="sheet mt-2"
 					id="crontab"
-					rows="7"
+					rows="6"
 					spellcheck="false"
 					wrap="off"
 					>{crontab}</textarea>
 			</div>
 			<div class="min-w-0">
 				<div class="flex items-baseline justify-between">
-					<h2 class="font-bold text-xl">The same crontab, watched</h2>
-					<button class="cursor-pointer underline decoration-accent underline-offset-4" id="copy" type="button">
+					<h2 class="font-semibold">The same crontab, watched</h2>
+					<button
+						class="cursor-pointer text-sm underline decoration-accent decoration-1 underline-offset-4"
+						id="copy"
+						type="button"
+					>
 						Copy
 					</button>
 				</div>
-				<pre class="sheet mt-3" id="wrapped" tabindex="0"></pre>
+				<pre class="sheet mt-2" id="wrapped" tabindex="0"></pre>
 			</div>
 		</div>
-		<ul aria-live="polite" class="mt-5 flex flex-wrap gap-x-8 gap-y-2" id="jobs"></ul>
-		<p class="mt-4 text-muted-foreground text-sm">
+		<ul aria-live="polite" class="mt-4 flex flex-wrap gap-x-8 gap-y-2" id="jobs"></ul>
+		<p class="mt-3 text-muted-foreground text-sm">
 			Nothing you type here leaves the page. Check the lines before you save them.
 		</p>
 	</section>
 
-	<section class="night">
-		<div class="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
-			<div class="min-w-0">
-				<h2 class="font-extrabold text-4xl sm:text-5xl">All your crons. One message a day.</h2>
-				<p class="mt-5 max-w-lg text-lg opacity-85">
-					A message for every run is a channel you mute by Friday. Uatu sends one report per server instead: how often
-					each job ran, how long it took, and what went wrong, with the trouble at the top.
-				</p>
-				<p class="mt-4 max-w-lg text-lg opacity-85">
-					Failures don't have to wait for it. Hourly, weekly and monthly work too.
-				</p>
-				<pre class="config mt-6" tabindex="0">{config}</pre>
-			</div>
+	<section class="grid gap-x-10 gap-y-6 md:grid-cols-2">
+		<div class="min-w-0">
+			<h2 class="font-bold text-2xl">All your crons. One message a day.</h2>
+			<p class="mt-3 text-muted-foreground">
+				A message for every run is a channel you mute by Friday. Uatu sends one report per server instead: how often
+				each job ran, how long it took, and what went wrong, with the trouble at the top.
+			</p>
+			<p class="mt-3 text-muted-foreground">Failures don't have to wait for it. Hourly, weekly and monthly work too.</p>
+			<pre class="mt-5 overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-xs leading-relaxed" tabindex="0">{
+				config
+			}</pre>
+		</div>
 
-			<div class="min-w-0">
-				<p class="mb-3 text-lg" id="digest-summary"></p>
-				<div class="embed" id="digest"></div>
-				<p class="mt-3 text-sm opacity-70">
-					Made from the crontab above, as it looks on Discord. The durations and the failure are invented.
-				</p>
-			</div>
+		<div class="min-w-0">
+			<p class="mb-2 font-semibold" id="digest-summary"></p>
+			<div class="embed" id="digest"></div>
+			<p class="mt-3 text-muted-foreground text-sm">
+				Made from the crontab above, as it looks on Discord. The durations and the failure are invented.
+			</p>
 		</div>
 	</section>
 
-	<section class="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-		<h2 class="font-extrabold text-4xl">And when you do need the details</h2>
-		<p class="mt-4 max-w-2xl text-lg text-muted-foreground">
+	<section>
+		<h2 class="font-bold text-2xl">And when you do need the details</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
 			Every run is on record with its exit code, how long it took and what it printed. Uatu keeps them on your server
 			for 30 days.
 		</p>
-		<pre class="sheet mt-6" tabindex="0"><code><b>$ uatu history</b>
+		<pre class="sheet mt-5" tabindex="0"><code><b>$ uatu history</b>
 {history}
 
 <b>$ uatu show 01MB62Z5 --stderr</b>
@@ -176,74 +178,46 @@ const lids = "M-490 0 Q0 -440 490 0 Q0 440 -490 0Z";
 PHP Fatal error:  Uncaught PDOException: Connection refused in /srv/shop/sync.php:14</code></pre>
 	</section>
 
-	<section class="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-		<div class="grid gap-x-16 gap-y-10 lg:grid-cols-[2fr_3fr]">
-			<div>
-				<h2 class="font-extrabold text-4xl">What can't wait for the report</h2>
-				<p class="mt-4 text-lg text-muted-foreground">
-					Choose what you hear about right away, for everything or job by job. Passwords and anything else you list are
-					taken out before Uatu stores or sends a thing.
-				</p>
-			</div>
-			<dl>
-				{events.map(([name, text]) => (
-					<div class="grid gap-x-6 border-t py-3 sm:grid-cols-[9rem_1fr]">
-						<dt class="font-mono text-accent">{name}</dt>
-						<dd class="text-lg">{text}</dd>
-					</div>
-				))}
-			</dl>
-		</div>
-
-		<div class="mt-20 grid gap-x-16 gap-y-10 md:grid-cols-2">
-			<div>
-				<h2 class="font-bold text-3xl">It stays out of the way</h2>
-				<p class="mt-3 text-lg text-muted-foreground">
-					If Uatu's config, disk, database or network breaks, your job still runs. Cron gets the same output and the
-					same exit code as before.
-				</p>
-			</div>
-			<div>
-				<h2 class="font-bold text-3xl">It adds to cron</h2>
-				<p class="mt-3 text-lg text-muted-foreground">
-					Your crontab stays where it is, and cron still decides when things run. Uatu goes in front of the command.
-					Take it out and you have plain cron again.
-				</p>
-			</div>
-		</div>
+	<section>
+		<h2 class="font-bold text-2xl">What can't wait for the report</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			Choose what you hear about right away, for everything or job by job. Passwords and anything else you list are
+			taken out before Uatu stores or sends a thing.
+		</p>
+		<dl class="mt-5 border-b">
+			{events.map(([name, text]) => (
+				<div class="grid gap-x-6 border-t py-3 sm:grid-cols-[9rem_1fr]">
+					<dt class="font-mono text-sm leading-6">{name}</dt>
+					<dd class="text-muted-foreground">{text}</dd>
+				</div>
+			))}
+		</dl>
 	</section>
 
-	<section class="mx-auto max-w-6xl scroll-mt-8 px-4 pb-24 sm:px-6" id="install">
-		<div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-			<h2 class="font-extrabold text-4xl">Install Uatu</h2>
-			<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/uatu" />
-		</div>
-		<Install deb="Debian, Ubuntu" name="uatu" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora">
-			<p class="mt-1 text-muted-foreground">
-				For x86_64 and aarch64. Run <code class="font-mono">uatu config wizard</code> to set up alerts; history works
-				without it. The <ExternalLink href="https://github.com/almeidx/uatu#readme">README</ExternalLink> has the rest.
-			</p>
-		</Install>
-	</section>
+	<Facts facts={facts} />
+
+	<Install deb="Debian, Ubuntu" name="uatu" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora" slot="install">
+		<p class="mt-1 text-muted-foreground">
+			For x86_64 and aarch64. Run <code class="font-mono">uatu config wizard</code> to set up alerts; history works
+			without it. The <ExternalLink href="https://github.com/almeidx/uatu#readme">README</ExternalLink> has the rest.
+		</p>
+	</Install>
 </LandingLayout>
 
 <style is:global>
-	body.landing {
-		--background: light-dark(#f1edfd, #0f0a1f);
-		--foreground: light-dark(#1d1238, #ece6ff);
-		--muted: light-dark(#e4dcfb, #1b1433);
-		--muted-foreground: light-dark(#5d5080, #a99dcb);
-		--border: light-dark(#cbbdf0, #382b5e);
-		--accent: light-dark(#6a37f0, #b394ff);
+	/* The eye keeps the violet and amber of Uatu's icon. */
+	.eye,
+	.lookout {
 		--amber: #ffb43c;
+		--violet: light-dark(#6a37f0, #5a2ee0);
 	}
 
 	.white {
-		fill: light-dark(#fff, #221a40);
+		fill: var(--muted);
 	}
 
 	.iris {
-		fill: light-dark(#6a37f0, #5a2ee0);
+		fill: var(--violet);
 	}
 
 	.tick {
@@ -302,7 +276,7 @@ PHP Fatal error:  Uncaught PDOException: Connection refused in /srv/shop/sync.ph
 
 	.rim {
 		fill: none;
-		stroke: var(--accent);
+		stroke: var(--violet);
 		stroke-width: 16;
 	}
 
@@ -313,14 +287,14 @@ PHP Fatal error:  Uncaught PDOException: Connection refused in /srv/shop/sync.ph
 	.sheet {
 		display: block;
 		width: 100%;
-		min-height: 14rem;
+		min-height: 12rem;
 		overflow: auto;
 		border: 1px solid var(--border);
-		border-radius: 0.6rem;
+		border-radius: 0.5rem;
 		background: var(--muted);
-		padding: 1rem 1.1rem;
+		padding: 1rem;
 		font-family: var(--font-mono);
-		font-size: 0.9rem;
+		font-size: 0.8rem;
 		line-height: 1.8;
 		white-space: pre;
 	}
@@ -333,23 +307,6 @@ PHP Fatal error:  Uncaught PDOException: Connection refused in /srv/shop/sync.ph
 
 	#wrapped .bad {
 		color: light-dark(#b3192b, #ff8a98);
-	}
-
-	.night {
-		background: #1d1238;
-		color: #f1edfd;
-	}
-
-	.config {
-		width: fit-content;
-		max-width: 100%;
-		overflow-x: auto;
-		border-radius: 0.5rem;
-		background: rgb(255 255 255 / 9%);
-		padding: 0.9rem 1.1rem;
-		font-family: var(--font-mono);
-		font-size: 0.9rem;
-		line-height: 1.7;
 	}
 
 	/* A Discord embed, in the blue Uatu gives its digests. */

@@ -1,7 +1,6 @@
 ---
 import ExternalLink from "@/components/external-link.astro";
 import Install from "@/components/install.astro";
-import ReleaseLine from "@/components/release-line.astro";
 import LandingLayout from "@/layouts/landing-layout.astro";
 
 type Line = [text: string, kind?: "edit" | "fresh" | "gone"];
@@ -67,113 +66,96 @@ const commands = [
 
 <LandingLayout
 	description="Update WordPress plugins without losing the changes someone made to their code. A command-line tool that finds the changes, upgrades the plugin and puts them back."
+	heading="Update WordPress plugins without losing your changes."
+	lede="Sooner or later someone edits a plugin's code right on the site, and the next update overwrites it. wpdiff finds those edits, upgrades the plugin, and puts them back."
+	license="Apache-2.0"
 	page="/wpdiff"
 	title="wpdiff: update WordPress plugins, keep your changes"
 >
-	<section class="mx-auto max-w-7xl px-4 pt-8 pb-20 sm:px-6 sm:pt-14">
-		<h1 class="max-w-5xl font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">
-			Update WordPress plugins without losing your changes.
-		</h1>
-		<p class="mt-6 max-w-3xl text-lg text-muted-foreground sm:text-xl">
-			Sooner or later someone edits a plugin's code right on the site, and the next update overwrites it. wpdiff finds
-			those edits, upgrades the plugin, and puts them back.
-		</p>
-
-		<div class="outcomes mt-12">
-			{cards.map(({ id, label, lines, title, verdict, version }) => (
-				<section class={`outcome ${id}`}>
-					<h2 class="mb-2 font-bold text-lg">{label}</h2>
-					<div class="paper">
-						<p class="paper-title">
-							<b>{title}</b>
-							<span>{version}</span>
-						</p>
-						<div class="code-lines" tabindex="0">
-							{lines.map(([text, kind]) => (
-								<div class={kind}>
-									<code>{text}</code>
-									{kind && <span class="tag">{tags[kind]}</span>}
-								</div>
-							))}
-						</div>
-						<p class="verdict">{verdict}</p>
+	<div class="outcomes">
+		{cards.map(({ id, label, lines, title, verdict, version }) => (
+			<section class={`outcome ${id}`}>
+				<h2 class="mb-2 font-semibold">{label}</h2>
+				<div class="paper">
+					<p class="paper-title">
+						<b>{title}</b>
+						<span>{version}</span>
+					</p>
+					<div class="code-lines" tabindex="0">
+						{lines.map(([text, kind]) => (
+							<div class={kind}>
+								<code>{text}</code>
+								{kind && <span class="tag">{tags[kind]}</span>}
+							</div>
+						))}
 					</div>
-				</section>
-			))}
-		</div>
+					<p class="verdict">{verdict}</p>
+				</div>
+			</section>
+		))}
+	</div>
+
+	<section>
+		<h2 class="font-bold text-2xl">One command, and it asks first</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			All the work happens on a copy. Your site isn't touched until you answer <code class="font-mono">y</code>, and the
+			old plugin is zipped before it's replaced.
+		</p>
+		<pre
+			class="mt-5 overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-xs leading-relaxed sm:text-sm"
+			tabindex="0"
+			>{output}</pre>
+		<p class="mt-5 max-w-prose text-muted-foreground">
+			If the new version rewrote the same lines, wpdiff tells you which changes didn't fit and saves them as a patch for
+			you to sort out.
+		</p>
 	</section>
 
-	<section class="border-y bg-muted">
-		<div class="mx-auto grid max-w-7xl items-center gap-x-14 gap-y-10 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr]">
-			<div>
-				<h2 class="font-extrabold text-4xl">One command, and it asks first</h2>
-				<p class="mt-4 text-lg text-muted-foreground">
-					All the work happens on a copy. Your site isn't touched until you answer <code class="font-mono">y</code>, and
-					the old plugin is zipped before it's replaced.
-				</p>
-				<p class="mt-4 text-lg text-muted-foreground">
-					If the new version rewrote the same lines, wpdiff tells you which changes didn't fit and saves them as a patch
-					for you to sort out.
-				</p>
-			</div>
-			<pre class="terminal" tabindex="0">{output}</pre>
-		</div>
-	</section>
-
-	<section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-		<h2 class="font-extrabold text-4xl">Or just look</h2>
-		<p class="mt-4 max-w-3xl text-lg text-muted-foreground">
+	<section>
+		<h2 class="font-bold text-2xl">Or just look</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
 			wpdiff compares your plugins with the same versions on wordpress.org. It leaves out minified files, images and
 			vendor folders unless you ask.
 		</p>
-		<dl class="mt-8">
+		<dl class="mt-5 border-b">
 			{commands.map(({ command, text }) => (
-				<div class="grid gap-x-10 gap-y-1 border-t py-4 md:grid-cols-[3fr_2fr]">
-					<dt class="overflow-x-auto font-mono text-lg">
+				<div class="grid gap-x-8 gap-y-1 border-t py-3 md:grid-cols-2">
+					<dt class="overflow-x-auto font-mono text-sm">
 						<span class="text-accent">$</span> {command}
 					</dt>
-					<dd class="text-lg text-muted-foreground">{text}</dd>
+					<dd class="text-muted-foreground">{text}</dd>
 				</div>
 			))}
 		</dl>
-		<p class="mt-8 text-lg">
+		<p class="mt-5">
 			No shell access? <ExternalLink href="https://diff.almeidx.dev">Diff</ExternalLink> compares two published versions
 			of a plugin in your browser.
 		</p>
 	</section>
 
-	<section class="mx-auto max-w-5xl scroll-mt-8 px-4 pb-24 sm:px-6" id="install">
-		<div class="mb-6 flex flex-wrap items-baseline justify-between gap-4">
-			<h2 class="font-extrabold text-4xl">Install wpdiff</h2>
-			<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/wpdiff" />
-		</div>
-		<Install deb="Debian, Ubuntu" name="wpdiff" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora">
-			<p class="mt-1 text-muted-foreground">
-				One binary, for x86_64 and aarch64. There's also{" "}
-				<ExternalLink href="https://github.com/almeidx/wpdiff/releases/latest">a plain download</ExternalLink> for
-				servers where you can't add a repository.
-			</p>
-		</Install>
-	</section>
+	<Install deb="Debian, Ubuntu" name="wpdiff" rpm="RHEL, AlmaLinux, Rocky Linux, Fedora" slot="install">
+		<p class="mt-1 text-muted-foreground">
+			One binary, for x86_64 and aarch64. There's also{" "}
+			<ExternalLink href="https://github.com/almeidx/wpdiff/releases/latest">a plain download</ExternalLink> for servers
+			where you can't add a repository.
+		</p>
+	</Install>
 </LandingLayout>
 
-<style is:global>
-	body.landing {
-		--background: light-dark(#f0f0f1, #101517);
-		--foreground: light-dark(#1d2327, #f0f0f1);
-		--muted: light-dark(#fff, #1d2327);
-		--muted-foreground: light-dark(#50575e, #a7aaad);
-		--border: light-dark(#c3c4c7, #3c434a);
-		--accent: light-dark(#2271b1, #72aee6);
-		--edit: light-dark(#0a7a3e, #5fe08a);
-		--trouble: light-dark(#b32d2e, #ff8b8b);
+<style>
+	/* Today on top, then the two ways it can go. */
+	.outcomes {
+		--edit: light-dark(#0b6e46, #07c480);
+		--fresh: light-dark(hsl(237 45% 52%), hsl(237 75% 76%));
+		--trouble: var(--accent);
+
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 1rem;
 	}
 
-	/* Today on the left, then the two ways it can go. */
-	.outcomes {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem;
+	.today {
+		grid-column: 1 / -1;
 	}
 
 	.outcome,
@@ -185,9 +167,8 @@ const commands = [
 	.paper {
 		flex: 1;
 		overflow: hidden;
-		border: 2px solid var(--border);
+		border: 1px solid var(--border);
 		border-radius: 0.5rem;
-		background: var(--muted);
 	}
 
 	.wordpress .paper {
@@ -202,12 +183,13 @@ const commands = [
 		display: flex;
 		justify-content: space-between;
 		border-bottom: 1px solid var(--border);
-		padding: 0.6rem 1rem;
+		background: var(--muted);
+		padding: 0.5rem 1rem;
 	}
 
 	.code-lines {
 		overflow-x: auto;
-		padding-block: 0.7rem;
+		padding-block: 0.6rem;
 		font-size: 0.85rem;
 		line-height: 1.5;
 	}
@@ -250,33 +232,21 @@ const commands = [
 	}
 
 	.code-lines .fresh {
-		background: color-mix(in srgb, var(--accent) 13%, transparent);
+		background: color-mix(in srgb, var(--fresh) 13%, transparent);
 	}
 
 	.fresh .tag {
-		color: var(--accent);
+		color: var(--fresh);
 	}
 
 	.verdict {
 		margin-top: auto;
 		border-top: 1px solid var(--border);
-		padding: 0.8rem 1rem;
-		font-size: 1.1rem;
-		font-weight: 700;
+		padding: 0.6rem 1rem;
+		font-weight: 600;
 	}
 
-	.terminal {
-		overflow-x: auto;
-		border-radius: 0.5rem;
-		background: #14181b;
-		padding: 1.2rem 1.4rem;
-		color: #e4e6e8;
-		font-family: var(--font-mono);
-		font-size: 0.88rem;
-		line-height: 1.75;
-	}
-
-	@media (width < 64rem) {
+	@media (width < 48rem) {
 		.outcomes {
 			grid-template-columns: minmax(0, 1fr);
 		}

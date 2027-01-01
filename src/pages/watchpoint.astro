@@ -1,6 +1,6 @@
 ---
+import Facts from "@/components/facts.astro";
 import Install from "@/components/install.astro";
-import ReleaseLine from "@/components/release-line.astro";
 import Screenshot from "@/components/screenshot.astro";
 import { projects } from "@/data/projects";
 import LandingLayout from "@/layouts/landing-layout.astro";
@@ -37,146 +37,78 @@ const savings = [
 
 <LandingLayout
 	description="The Windows Task Manager, for Linux. Native, light, and laid out the way you remember. See what's using your CPU, memory, disk and GPU, and end it."
+	heading="The Task Manager you know, on Linux."
+	lede="See what's using your CPU, memory, disk and GPU, and end it. Laid out like the one in Windows, and light enough to leave open."
+	license="Apache-2.0"
 	page="/watchpoint"
 	title="Watchpoint: Task Manager for Linux"
 >
-	<section class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-16">
-		<div class="flex items-center justify-between gap-10">
-			<div>
-				<h1 class="max-w-3xl font-extrabold text-5xl leading-none tracking-tight sm:text-7xl">
-					The Task Manager you know, on Linux.
-				</h1>
-				<p class="mt-6 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-					See what's using your CPU, memory, disk and GPU, and end it. Laid out like the one in Windows, and light
-					enough to leave open.
-				</p>
-				<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-					<a class="install-button" href="#install">
-						Install Watchpoint
-					</a>
-					<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/watchpoint" />
-				</div>
-			</div>
+	<Screenshot
+		class="rounded-lg border"
+		screenshot={performance!}
+		sizes="(min-width: 896px) 864px, 100vw"
+		widths={[640, 864, 1728]}
+	/>
 
-			<svg aria-hidden="true" class="hidden w-44 shrink-0 lg:block" viewBox="48 48 160 160">
-				<g fill="none" stroke="var(--amber)" stroke-width="18">
-					<path d="M165.09 68.64 A 70 70 0 0 0 90.91 68.64"></path>
-					<path d="M187.36 165.09 A 70 70 0 0 0 187.36 90.91"></path>
-					<path d="M90.91 187.36 A 70 70 0 0 0 165.09 187.36"></path>
-					<path d="M68.64 90.91 A 70 70 0 0 0 68.64 165.09"></path>
-				</g>
-				<path
-					d="M128 108 L148 128 L128 148 L108 128 Z M122 70h12v24h-12z M122 162h12v24h-12z M70 122h24v12h-24z M162 122h24v12h-24z"
-					fill="currentColor"
-				></path>
-			</svg>
-		</div>
+	<section>
+		<h2 class="font-bold text-2xl">If you know the Windows one, you know this one</h2>
+		<table class="tabs-table mt-4 w-full text-left">
+			<thead class="text-muted-foreground text-sm">
+				<tr>
+					<th class="font-normal" scope="col">
+						In Windows
+					</th>
+					<th class="font-normal" scope="col">
+						In Watchpoint
+					</th>
+					<th class="hidden font-normal sm:table-cell" scope="col">
+						What's there
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				{tabs.map(({ name, text, windows }) => (
+					<tr>
+						<td>{windows}</td>
+						<th class="font-semibold" scope="row">
+							{name}
+						</th>
+						<td class="hidden text-muted-foreground sm:table-cell">{text}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+		<p class="mt-3 text-muted-foreground text-sm">There's no App history, Startup apps or Users tab.</p>
+	</section>
 
+	<section>
+		<h2 class="font-bold text-2xl">A task manager shouldn't be the thing slowing you down</h2>
+		<Facts class="mt-5" facts={savings} />
+	</section>
+
+	<section>
+		<h2 class="font-bold text-2xl">End, kill, suspend, resume</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			Ask a process to quit, or don't ask. Pause one and pick it up later. For processes you don't own, Watchpoint
+			brings up an admin prompt. Search takes a name, a PID or part of a command line, and any process will show you
+			where its file lives.
+		</p>
 		<Screenshot
-			class="mt-12 rounded-lg"
-			screenshot={performance!}
-			sizes="(min-width: 1152px) 1104px, 100vw"
-			widths={[640, 1104, 1920]}
+			class="mt-6 rounded-lg border"
+			screenshot={apps!}
+			sizes="(min-width: 896px) 864px, 100vw"
+			widths={[640, 864, 1728]}
 		/>
 	</section>
 
-	<div class="mx-auto max-w-6xl space-y-24 px-4 py-20 sm:px-6">
-		<section>
-			<h2 class="font-bold text-4xl">If you know the Windows one, you know this one</h2>
-			<table class="tabs-table mt-8 w-full text-left text-lg">
-				<thead class="text-muted-foreground text-sm">
-					<tr>
-						<th class="font-normal" scope="col">
-							In Windows
-						</th>
-						<th class="font-normal" scope="col">
-							In Watchpoint
-						</th>
-						<th class="hidden font-normal md:table-cell" scope="col">
-							What's there
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{tabs.map(({ name, text, windows }) => (
-						<tr>
-							<td>{windows}</td>
-							<th scope="row">{name}</th>
-							<td class="hidden text-muted-foreground md:table-cell">{text}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-			<p class="mt-4 text-muted-foreground">There's no App history, Startup apps or Users tab.</p>
-		</section>
-
-		<section>
-			<h2 class="max-w-3xl font-bold text-4xl">A task manager shouldn't be the thing slowing you down</h2>
-			<dl class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
-				{savings.map(({ text, title }) => (
-					<div class="saving pl-5">
-						<dt class="font-bold text-xl">{title}</dt>
-						<dd class="mt-1 text-lg text-muted-foreground">{text}</dd>
-					</div>
-				))}
-			</dl>
-		</section>
-
-		<section class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center">
-			<div class="space-y-4 text-lg">
-				<h2 class="font-bold text-3xl">End, kill, suspend, resume</h2>
-				<p class="text-muted-foreground">
-					Ask a process to quit, or don't ask. Pause one and pick it up later. For processes you don't own, Watchpoint
-					brings up an admin prompt.
-				</p>
-				<p class="text-muted-foreground">
-					Search takes a name, a PID or part of a command line, and any process will show you where its file lives.
-				</p>
-			</div>
-			<Screenshot
-				class="rounded-lg"
-				screenshot={apps!}
-				sizes="(min-width: 1024px) 640px, 100vw"
-				widths={[640, 1280, 1800]}
-			/>
-		</section>
-
-		<section class="scroll-mt-8" id="install">
-			<h2 class="mb-6 font-bold text-3xl">Install Watchpoint</h2>
-			<Install deb="Debian 13, Ubuntu 26.04" name="watchpoint" rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10">
-				<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
-			</Install>
-		</section>
-	</div>
+	<Install deb="Debian 13, Ubuntu 26.04" name="watchpoint" rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10" slot="install">
+		<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
+	</Install>
 </LandingLayout>
 
-<style is:global>
-	body.landing {
-		--background: light-dark(#eceff1, #16191c);
-		--foreground: light-dark(#1b2126, #eef1f3);
-		--muted: light-dark(#fbfcfc, #1f2428);
-		--muted-foreground: light-dark(#56626b, #9ba7b0);
-		--border: light-dark(#ccd4d9, #343c42);
-		--accent: light-dark(#c25f00, #ffb43c);
-		--amber: light-dark(#ef7f0e, #ffb43c);
-		--graph: light-dark(#0f7fc4, #1d99f3);
-	}
-
-	.install-button {
-		border-radius: 0.5rem;
-		background: var(--amber);
-		padding: 0.75rem 1.5rem;
-		color: #1b1206;
-		font-weight: 600;
-		text-decoration: none;
-	}
-
+<style>
 	.tabs-table :is(td, th) {
 		border-bottom: 1px solid var(--border);
-		padding: 0.7rem 1rem 0.7rem 0;
-	}
-
-	.saving {
-		border-left: 4px solid var(--graph);
+		padding: 0.6rem 1rem 0.6rem 0;
 	}
 </style>

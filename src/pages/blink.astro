@@ -1,6 +1,6 @@
 ---
+import Facts from "@/components/facts.astro";
 import Install from "@/components/install.astro";
-import ReleaseLine from "@/components/release-line.astro";
 import Screenshot from "@/components/screenshot.astro";
 import { projects } from "@/data/projects";
 import LandingLayout from "@/layouts/landing-layout.astro";
@@ -25,16 +25,32 @@ const timings = [
 	{ label: "Qt's own PNG writer, for comparison", other: true, time: 150 },
 ];
 const slowest = Math.max(...timings.map(({ time }) => time));
+
+const facts = [
+	{
+		text: "Your capture is on the clipboard before the PNG is finished. Saving and uploading happen behind it.",
+		title: "It copies first",
+	},
+	{
+		text: "A 4K screen takes 33 MB to hold. Blink returns it when you're done, instead of sitting on it in the tray.",
+		title: "It gives the memory back",
+	},
+	{
+		text: "The recorder is its own program, started when you record and gone when you stop. Your GPU encodes the video where it can.",
+		title: "It only loads what it needs",
+	},
+];
 ---
 
 <LandingLayout
 	description="A fast, native take on ShareX for KDE Plasma. Freeze the screen, draw on it, drag a box, paste it anywhere. Light enough to forget it's running."
+	heading="Screenshots and recordings for KDE Plasma."
+	lede="Blink is a fast, native app inspired by ShareX. It freezes your screens, so the menu, tooltip or toast you wanted is still there while you mark it up."
+	license="Apache-2.0"
 	page="/blink"
 	title="Blink: screenshots and recordings for KDE Plasma"
 >
-	<section class="stage relative select-none overflow-hidden">
-		<h1 class="sr-only">Press Print. The screen holds still.</h1>
-
+	<section aria-label="Try it" class="stage relative select-none overflow-hidden rounded-lg">
 		<canvas
 			aria-label="A drawn desktop to try Blink's selection and drawing tools on."
 			class="block size-full"
@@ -85,100 +101,50 @@ const slowest = Math.max(...timings.map(({ time }) => time));
 		<div aria-hidden="true" class="lid lid-bottom"></div>
 	</section>
 
-	<div class="mx-auto max-w-6xl space-y-28 px-4 py-20 sm:px-6">
-		<section class="grid items-end gap-10 lg:grid-cols-[3fr_2fr]">
-			<p class="font-light text-3xl leading-snug sm:text-4xl">
-				Blink is a fast, native screenshot and recording app for KDE Plasma, inspired by ShareX. It freezes your
-				screens, so the menu, tooltip or toast you wanted is still there while you mark it up.
-			</p>
-
-			<div class="space-y-5">
-				<a
-					class="inline-block rounded-full bg-foreground px-6 py-3 font-semibold text-background no-underline"
-					href="#install"
-				>
-					Install Blink
-				</a>
-				<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/blink" />
-			</div>
-		</section>
-
-		<section>
-			<h2 class="max-w-3xl font-bold text-4xl">Fast when you need it, light when you don't</h2>
-			<dl class="mt-8 space-y-5">
-				{timings.map(({ label, other, time }) => (
-					<div>
-						<dt class="text-lg">{label}</dt>
-						<dd class="mt-1 flex items-center gap-4">
-							<span class:list={["timing", other && "other"]} style={`--share: ${time / slowest}`}></span>
-							<span class="shrink-0 font-mono text-lg">~{time} ms</span>
-						</dd>
-					</div>
-				))}
-			</dl>
-			<p class="mt-4 text-muted-foreground text-sm">For one 4K screen. A 60 Hz monitor draws a frame every 17 ms.</p>
-
-			<div class="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+	<section>
+		<h2 class="font-bold text-2xl">Fast when you need it, light when you don't</h2>
+		<dl class="mt-5 space-y-3">
+			{timings.map(({ label, other, time }) => (
 				<div>
-					<h3 class="font-bold text-xl">It copies first</h3>
-					<p class="mt-2 text-muted-foreground">
-						Your capture is on the clipboard before the PNG is finished. Saving and uploading happen behind it.
-					</p>
+					<dt>{label}</dt>
+					<dd class="mt-1 flex items-center gap-3">
+						<span class:list={["timing", other && "other"]} style={`--share: ${time / slowest}`}></span>
+						<span class="shrink-0 font-mono text-sm">~{time} ms</span>
+					</dd>
 				</div>
-				<div>
-					<h3 class="font-bold text-xl">It gives the memory back</h3>
-					<p class="mt-2 text-muted-foreground">
-						A 4K screen takes 33 MB to hold. Blink returns it when you're done, instead of sitting on it in the tray.
-					</p>
-				</div>
-				<div>
-					<h3 class="font-bold text-xl">It only loads what it needs</h3>
-					<p class="mt-2 text-muted-foreground">
-						The recorder is its own program, started when you record and gone when you stop. Your GPU encodes the video
-						where it can.
-					</p>
-				</div>
-			</div>
-		</section>
+			))}
+		</dl>
+		<p class="mt-3 text-muted-foreground text-sm">For one 4K screen. A 60 Hz monitor draws a frame every 17 ms.</p>
+		<Facts class="mt-8" facts={facts} />
+	</section>
 
-		<section class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center">
-			<div>
-				<h2 class="font-bold text-3xl">It records and uploads too</h2>
-				<p class="mt-4 text-lg text-muted-foreground">
-					Record a region or a window to MP4, with system audio and your microphone. Upload to any S3-compatible storage
-					and get the link on your clipboard.
-				</p>
-			</div>
-			<Screenshot
-				class="rounded-lg"
-				screenshot={library!}
-				sizes="(min-width: 1024px) 640px, 100vw"
-				widths={[640, 1280, 2000]}
-			/>
-		</section>
+	<section>
+		<h2 class="font-bold text-2xl">It records and uploads too</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			Record a region or a window to MP4, with system audio and your microphone. Upload to any S3-compatible storage and
+			get the link on your clipboard.
+		</p>
+		<Screenshot
+			class="mt-6 rounded-lg border"
+			screenshot={library!}
+			sizes="(min-width: 896px) 864px, 100vw"
+			widths={[640, 864, 1728]}
+		/>
+	</section>
 
-		<section class="scroll-mt-8" id="install">
-			<h2 class="mb-6 font-bold text-3xl">Install Blink</h2>
-			<Install deb="Ubuntu 26.04" name="blink-capture" rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled">
-				<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
-			</Install>
-		</section>
-	</div>
+	<Install
+		deb="Ubuntu 26.04"
+		name="blink-capture"
+		rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled"
+		slot="install"
+	>
+		<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
+	</Install>
 </LandingLayout>
 
-<style is:global>
-	body.landing {
-		--background: light-dark(#fbf8fd, #15101f);
-		--foreground: light-dark(#21162f, #f4eefa);
-		--muted: light-dark(#f1eaf6, #1f182c);
-		--muted-foreground: light-dark(#665873, #ab9fbb);
-		--border: light-dark(#ded2e6, #352a47);
-		--accent: light-dark(#1477c9, #4fd8ff);
-	}
-
+<style>
 	.stage {
-		height: min(46rem, calc(100svh - 11rem));
-		min-height: 26rem;
+		height: 30rem;
 		background: #2a1a48;
 	}
 
@@ -251,8 +217,8 @@ const slowest = Math.max(...timings.map(({ time }) => time));
 	}
 
 	.timing {
-		width: calc(var(--share) * (100% - 7rem));
-		height: 1.6rem;
+		width: calc(var(--share) * (100% - 5rem));
+		height: 1.25rem;
 		border-radius: 0.25rem;
 		background: var(--accent);
 	}
@@ -358,7 +324,7 @@ const slowest = Math.max(...timings.map(({ time }) => time));
 
 		const narrow = width / u < 720;
 		const margin = (narrow ? 20 : 56) * u;
-		const size = Math.min(width * (narrow ? 0.135 : 0.092), height * 0.17);
+		const size = Math.min(width * (narrow ? 0.135 : 0.072), height * 0.17);
 		c.fillStyle = "#fff";
 		c.textBaseline = "alphabetic";
 		c.font = `800 ${size}px ${getComputedStyle(document.body).fontFamily}`;
@@ -385,7 +351,7 @@ const slowest = Math.max(...timings.map(({ time }) => time));
 				["  }, 0);", dark ? "#d8c9f5" : "#40305e"],
 				["}", dark ? "#d8c9f5" : "#40305e"],
 			];
-			const text = Math.min(15 * u, editor.width / 25);
+			const text = Math.min(15 * u, editor.width / 27);
 			c.font = `${text}px ${monospace}`;
 			for (const [index, [line, fill]] of lines.entries()) {
 				c.fillStyle = fill!;
@@ -424,7 +390,7 @@ const slowest = Math.max(...timings.map(({ time }) => time));
 						color: "#ed1c24",
 						points: [
 							{ x: editor.x + editor.width * 0.94, y: editor.y + editor.height * 0.86 },
-							{ x: editor.x + editor.width * 0.62, y: editor.y + 34 * u + Math.min(15 * u, editor.width / 25) * 4.4 },
+							{ x: editor.x + editor.width * 0.62, y: editor.y + 34 * u + Math.min(15 * u, editor.width / 27) * 4.4 },
 						],
 						tool: "arrow",
 					},

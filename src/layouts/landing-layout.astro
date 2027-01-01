@@ -1,19 +1,21 @@
 ---
-import { Image } from "astro:assets";
-import avatar from "@/assets/avatar.jpg";
 import DocumentHead from "@/components/document-head.astro";
 import ExternalLink from "@/components/external-link.astro";
+import ReleaseLine from "@/components/release-line.astro";
 import ThemeToggle from "@/components/theme-toggle.astro";
 import { projects } from "@/data/projects";
 
 interface Props {
 	description: string;
+	heading: string;
+	lede: string;
+	license: string;
 	/** Route of the page, as listed in the project data. */
 	page: string;
 	title: string;
 }
 
-const { description, page, title } = Astro.props;
+const { description, heading, lede, license, page, title } = Astro.props;
 
 const project = projects.find((candidate) => candidate.page === page);
 
@@ -35,70 +37,69 @@ const others = projects.filter((candidate) => candidate.page && candidate !== pr
 		/>
 	</head>
 	<body class="landing font-sans antialiased">
-		<header class="landing-bar relative z-20 flex items-center gap-x-4 px-4 py-3 text-sm sm:px-6">
-			<nav aria-label="Breadcrumb" class="mr-auto flex min-w-0 items-center gap-2">
-				<a class="flex items-center gap-2 no-underline hover:underline" href="/">
-					<Image
-						alt=""
-						class="size-7 rounded-md"
-						decoding="sync"
-						densities={[1, 2]}
-						loading="eager"
-						src={avatar}
-						width={28}
-					/>
-					almeidx.dev
-				</a>
-				<span aria-hidden="true" class="opacity-50">
-					/
-				</span>
-				<span aria-current="page" class="flex items-center gap-2 font-semibold">
-					<img alt="" class="project-icon size-7" height="28" src={`/projects/${project.icon}`} width="28" />
+		<div class="mx-auto flex min-h-screen max-w-4xl flex-col px-4 py-4 sm:py-8">
+			<header class="flex items-center gap-4 py-4">
+				<p class="mr-auto flex items-center gap-3 font-bold text-2xl">
+					<img alt="" class="project-icon size-10" height="40" src={`/projects/${project.icon}`} width="40" />
 					{project.title}
-				</span>
-			</nav>
+				</p>
 
-			<a class="hidden sm:inline" href="/projects">
-				All projects
-			</a>
-			<ExternalLink class="hidden sm:inline" href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>
-			<ThemeToggle />
-		</header>
+				<a class="text-muted-foreground no-underline hover:text-foreground" href="/projects">
+					projects
+				</a>
+				<ThemeToggle />
+			</header>
 
-		<main>
-			<slot />
-		</main>
-
-		<footer class="landing-footer border-t py-10 text-sm">
-			<div class="mx-auto max-w-6xl px-4 sm:px-6">
-				<div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-					<p>
-						{project.title} is made by <a href="/">Almeida</a>, who also makes these:
-					</p>
-
-					<p class="space-x-4">
-						<a href="/projects">All projects</a>
-						<ExternalLink href={`https://github.com/${project.repo}`}>Source on GitHub</ExternalLink>
-					</p>
+			<main class="flex-1">
+				<h1 class="mt-8 max-w-2xl font-bold text-3xl leading-tight sm:mt-12 sm:text-4xl">{heading}</h1>
+				<p class="mt-4 max-w-prose text-lg text-muted-foreground">{lede}</p>
+				<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<a
+						class="rounded-md bg-accent px-5 py-2.5 font-semibold text-background no-underline transition-opacity hover:opacity-90"
+						href="#install"
+					>
+						Install {project.title}
+					</a>
+					<ReleaseLine class="text-muted-foreground" license={license} repo={project.repo} />
 				</div>
 
-				<ul class="mt-6 flex flex-wrap gap-x-6 gap-y-4">
+				<div class="mt-12 space-y-16">
+					<slot />
+
+					<section class="scroll-mt-8" id="install">
+						<h2 class="mb-4 font-bold text-2xl">Install {project.title}</h2>
+						<slot name="install" />
+					</section>
+				</div>
+			</main>
+
+			<footer class="mt-20 border-t pt-6 text-muted-foreground">
+				<ul class="flex flex-wrap gap-x-5 gap-y-3 text-sm">
 					{others.map((other) => (
 						<li>
-							<a class="flex items-center gap-2 no-underline hover:underline" href={other.page}>
-								<img alt="" class="size-7" height="28" loading="lazy" src={`/projects/${other.icon}`} width="28" />
+							<a class="flex items-center gap-2 no-underline hover:text-foreground" href={other.page}>
+								<img alt="" class="size-6" height="24" loading="lazy" src={`/projects/${other.icon}`} width="24" />
 								{other.title}
 							</a>
 						</li>
 					))}
 				</ul>
-			</div>
-		</footer>
+
+				<div class="mt-6 flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-xs">
+					<p>
+						made by <a href="/">Almeida</a> · <a href="/projects">other projects</a>
+					</p>
+					<p>
+						<ExternalLink href={`https://github.com/${project.repo}`}>source</ExternalLink> · {license}
+					</p>
+				</div>
+			</footer>
+		</div>
 	</body>
 </html>
 
 <style is:global>
-	/* Each page sets its palette on `body.landing`, with light-dark() for the two themes. */
+	/* For light-dark() in the pages' own visuals. */
 	html {
 		color-scheme: light;
 	}
