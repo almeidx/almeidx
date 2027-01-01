@@ -46,21 +46,19 @@ const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:te
 							<div class="min-w-0 flex-1">
 								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
 									<div class="flex flex-wrap items-baseline gap-x-2.5">
-										<h3 class="font-medium">
-											{project.page ? (
-												<a data-astro-reload data-landing href={project.page}>
-													{project.title}
-												</a>
-											) : (
-												project.title
-											)}
-										</h3>
+										<h3 class="font-medium">{project.title}</h3>
 
 										<span class="font-mono text-muted-foreground text-xs">{describeVersion(project)}</span>
 									</div>
 
 									<div class="space-x-3 text-sm">
 										{project.website && <ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>}
+
+										{project.page && (
+											<a class={linkClass} data-astro-reload data-landing href={project.page}>
+												Site
+											</a>
+										)}
 
 										{project.npm && (
 											<ExternalLink
