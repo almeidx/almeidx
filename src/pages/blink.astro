@@ -18,6 +18,46 @@ const tools = [
 	{ icon: "M12 3a9 9 0 1 0 .01 0M10.5 9.5 12.5 8v8", key: "N", label: "Add numbered steps", tool: "step" },
 ];
 
+// Milliseconds for one 4K screen, from the measurements noted in Blink's source.
+const timings = [
+	{ label: "Blink freezes the screen", time: 15 },
+	{ label: "Blink encodes the PNG", time: 15 },
+	{ label: "Qt's own PNG writer, for comparison", other: true, time: 150 },
+];
+const slowest = Math.max(...timings.map(({ time }) => time));
+
+/** What ShareX can do. Blink has the ones marked `true`. */
+const shareXFeatures: [name: string, kept?: true][] = [
+	["region capture", true],
+	["window capture", true],
+	["scrolling capture"],
+	["full screen capture", true],
+	["screen recording", true],
+	["GIF recording"],
+	["rectangles", true],
+	["arrows", true],
+	["speech balloons"],
+	["freehand drawing", true],
+	["numbered steps", true],
+	["emoji"],
+	["copy to clipboard", true],
+	["print"],
+	["S3 upload", true],
+	["URL shortener"],
+	["file name patterns", true],
+	["hotkeys", true],
+	["photo editor"],
+	["background remover"],
+	["watermarks"],
+	["OCR"],
+	["QR codes"],
+	["video converter"],
+	["hash checker"],
+	["ruler"],
+	["network monitor"],
+	["monitor test"],
+];
+
 const shortcuts = [
 	{ action: "Capture a region", keys: ["Print"] },
 	{ action: "Capture the full screen", keys: ["Shift", "Print"] },
@@ -27,7 +67,7 @@ const shortcuts = [
 ---
 
 <LandingLayout
-	description="A native screenshot and screen recorder for KDE Plasma. Freeze the screen, draw on it, drag a box, paste it anywhere."
+	description="A fast, native take on ShareX for KDE Plasma. Freeze the screen, draw on it, drag a box, paste it anywhere. Light enough to forget it's running."
 	page="/blink"
 	title="Blink: screenshots and recordings for KDE Plasma"
 >
@@ -104,7 +144,7 @@ const shortcuts = [
 	<div class="mx-auto max-w-6xl space-y-28 px-4 py-20 sm:px-6">
 		<section class="grid items-end gap-10 lg:grid-cols-[3fr_2fr]">
 			<p class="font-light text-3xl leading-snug sm:text-4xl">
-				Blink is a screenshot and screen recording tool for KDE Plasma, inspired by ShareX. It freezes your screens, so
+				Blink is ShareX for KDE Plasma, cut down to the parts I use and built to be fast. It freezes your screens, so
 				the menu, tooltip or toast you wanted is still there while you mark it up.
 			</p>
 
@@ -117,6 +157,59 @@ const shortcuts = [
 				</a>
 				<ReleaseLine class="text-muted-foreground" license="Apache-2.0" repo="almeidx/blink" />
 			</div>
+		</section>
+
+		<section>
+			<h2 class="max-w-3xl font-bold text-4xl">Fast when you need it, light when you don't</h2>
+			<dl class="mt-8 space-y-5">
+				{timings.map(({ label, other, time }) => (
+					<div>
+						<dt class="text-lg">{label}</dt>
+						<dd class="mt-1 flex items-center gap-4">
+							<span class:list={["timing", other && "other"]} style={`--share: ${time / slowest}`}></span>
+							<span class="shrink-0 font-mono text-lg">~{time} ms</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+			<p class="mt-4 text-muted-foreground text-sm">For one 4K screen. A 60 Hz monitor draws a frame every 17 ms.</p>
+
+			<div class="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-3">
+				<div>
+					<h3 class="font-bold text-xl">It copies first</h3>
+					<p class="mt-2 text-muted-foreground">
+						Your capture is on the clipboard before the PNG is finished. Saving and uploading happen behind it.
+					</p>
+				</div>
+				<div>
+					<h3 class="font-bold text-xl">It gives the memory back</h3>
+					<p class="mt-2 text-muted-foreground">
+						A 4K screen takes 33 MB to hold. Blink returns it when you're done, instead of sitting on it in the tray.
+					</p>
+				</div>
+				<div>
+					<h3 class="font-bold text-xl">It only loads what it needs</h3>
+					<p class="mt-2 text-muted-foreground">
+						The recorder is its own program, started when you record and gone when you stop. Your GPU encodes the video
+						where it can.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2 class="max-w-3xl font-bold text-4xl">ShareX, minus the parts I don't need</h2>
+			<p class="mt-4 max-w-2xl text-lg text-muted-foreground">
+				ShareX can do nearly everything. This is only some of it. The bright ones are in Blink, and the rest aren't.
+			</p>
+			<ul class="features mt-8">
+				{shareXFeatures.map(([name, kept]) => (
+					<li class:list={[kept && "kept"]}>
+						{name}
+						{!kept && <span class="sr-only"> (not in Blink)</span>}
+					</li>
+				))}
+			</ul>
 		</section>
 
 		<section>
@@ -172,8 +265,8 @@ const shortcuts = [
 			<div>
 				<h2 class="font-bold text-3xl">When a picture isn't enough</h2>
 				<p class="mt-4 text-lg text-muted-foreground">
-					Record a region or a window to MP4, with system audio and your microphone. Your GPU does the encoding where it
-					can. Everything you save lands in a library, by day, month or year.
+					Record a region or a window to MP4, with system audio and your microphone. Everything you save lands in a
+					library, by day, month or year.
 				</p>
 			</div>
 			<Screenshot
@@ -285,6 +378,38 @@ const shortcuts = [
 		bottom: 0;
 		border-radius: 50% 50% 0 0 / 24% 24% 0 0;
 		translate: 0 101%;
+	}
+
+	.timing {
+		width: calc(var(--share) * (100% - 7rem));
+		height: 1.6rem;
+		border-radius: 0.25rem;
+		background: var(--accent);
+	}
+
+	.timing.other {
+		background: var(--border);
+	}
+
+	/* The frozen screen again: what's selected is bright, the rest is dimmed. */
+	.features {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.6rem;
+		font-size: clamp(1.15rem, 2.6vw, 1.75rem);
+	}
+
+	.features li {
+		border: 2px solid transparent;
+		padding: 0.15rem 0.6rem;
+		color: color-mix(in srgb, var(--muted-foreground) 62%, transparent);
+	}
+
+	.features .kept {
+		border-color: #3daee9;
+		background: var(--muted);
+		color: var(--foreground);
+		font-weight: 600;
 	}
 
 	.keycap {
