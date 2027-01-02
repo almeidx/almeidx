@@ -52,19 +52,19 @@ const linkClass = "text-muted-foreground decoration-muted-foreground/40 hover:te
 									</div>
 
 									<div class="space-x-3 text-sm">
+										{project.npm && (
+											<ExternalLink
+												class={linkClass}
+												href={`https://npmx.dev/package/${project.npm}`}
+											>npm</ExternalLink>
+										)}
+
 										{project.website && <ExternalLink class={linkClass} href={project.website}>Site</ExternalLink>}
 
 										{project.page && (
 											<a class={linkClass} data-astro-reload data-landing href={project.page}>
 												Site
 											</a>
-										)}
-
-										{project.npm && (
-											<ExternalLink
-												class={linkClass}
-												href={`https://npmx.dev/package/${project.npm}`}
-											>npm</ExternalLink>
 										)}
 
 										<ExternalLink class={linkClass} href={`https://github.com/${project.repo}`}>GitHub</ExternalLink>
