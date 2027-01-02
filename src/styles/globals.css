@@ -2,6 +2,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Common monospace fonts, sized to the width of ours so that lines wrap the same before and after it loads.
+ * Astro generates this too, but only for Courier New, which Android and Linux don't have.
+ */
+@font-face {
+	font-family: "Atkinson Mono Fallback";
+	src: local("Courier New"), local("Liberation Mono"), local("Droid Sans Mono"), local("DroidSansMono");
+	size-adjust: 105.3162%;
+	ascent-override: 93.4329%;
+	descent-override: 30.0049%;
+	line-gap-override: 0%;
+}
+
 /* Neutrals are tinted with the navy of the avatar's background; the accent is its mask. */
 :root {
 	--background: hsl(240 25% 99%);
@@ -30,6 +43,8 @@
 	--color-accent: var(--accent);
 	--font-sans: var(--font-atkinson-next);
 	--font-mono: var(--font-atkinson-mono);
+	/* 65ch in Atkinson. With `ch`, the page changes width when the font replaces the fallback. */
+	--max-width-prose: 40.625em;
 }
 
 @layer base {

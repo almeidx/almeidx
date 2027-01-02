@@ -28,8 +28,9 @@ export default defineConfig({
 		},
 		{
 			cssVariable: "--font-atkinson-mono",
-			fallbacks: ["monospace"],
+			fallbacks: ["Atkinson Mono Fallback", "monospace"],
 			name: "Atkinson Hyperlegible Mono",
+			optimizedFallbacks: false,
 			options: {
 				variants: [
 					{
