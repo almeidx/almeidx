@@ -9,10 +9,19 @@ interface Props {
 	/** Path of the image shown when the page is shared. */
 	image?: string;
 	largeImage?: boolean;
+	/** For pages with monospace text near the top. */
+	preloadMono?: boolean;
 	title: string;
 }
 
-const { description, icon = "/icon.jpg", image = "/icon.jpg", largeImage = false, title } = Astro.props;
+const {
+	description,
+	icon = "/icon.jpg",
+	image = "/icon.jpg",
+	largeImage = false,
+	preloadMono = false,
+	title,
+} = Astro.props;
 
 const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site);
 ---
@@ -31,7 +40,7 @@ const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site);
 <meta property="og:image" content={new URL(image, Astro.site)} />
 <meta name="twitter:card" content={largeImage ? "summary_large_image" : "summary"} />
 <Font cssVariable="--font-atkinson-next" preload />
-<Font cssVariable="--font-atkinson-mono" />
+<Font cssVariable="--font-atkinson-mono" preload={preloadMono} />
 <script is:inline>
 	(function () {
 		function applyTheme() {

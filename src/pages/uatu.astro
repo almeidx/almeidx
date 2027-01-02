@@ -125,7 +125,7 @@ const lids = "M-490 0 Q0 -440 490 0 Q0 440 -490 0Z";
 				<div class="flex items-baseline justify-between">
 					<h2 class="font-semibold">The same crontab, watched</h2>
 					<button
-						class="cursor-pointer text-sm underline decoration-accent decoration-1 underline-offset-4"
+						class="min-w-[3.25em] cursor-pointer text-right text-sm underline decoration-accent decoration-1 underline-offset-4"
 						id="copy"
 						type="button"
 					>
@@ -282,6 +282,13 @@ PHP Fatal error:  Uncaught PDOException: Connection refused in /srv/shop/sync.ph
 
 	.glint {
 		fill: #fff;
+	}
+
+	/* iOS zooms the page into fields with smaller text. */
+	@media (pointer: coarse) {
+		textarea.sheet {
+			font-size: 1rem;
+		}
 	}
 
 	.sheet {

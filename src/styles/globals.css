@@ -30,6 +30,8 @@
 	--color-accent: var(--accent);
 	--font-sans: var(--font-atkinson-next);
 	--font-mono: var(--font-atkinson-mono);
+	/* 65ch in Atkinson. With `ch`, the page changes width when the font replaces the fallback. */
+	--max-width-prose: 40.625em;
 }
 
 @layer base {
