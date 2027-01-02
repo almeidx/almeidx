@@ -1,0 +1,158 @@
+---
+import Command from "@/components/command.astro";
+import ExternalLink from "@/components/external-link.astro";
+import Facts from "@/components/facts.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+import { auditLogEntry, type Decision } from "@/lib/ban-log";
+
+const servers = ["Main", "Trading", "Events"];
+const decision: Decision = { action: "ban", origin: "Main" };
+
+const facts = [
+	{ text: "Lift a ban in one server and it's lifted in the others.", title: "Unbans too" },
+	{
+		text: "Every server's audit log says where the ban came from, and why.",
+		title: "The reason comes along",
+	},
+	{
+		text: "When Discord turns a ban down or doesn't answer, the bot tries again later. If a moderator has changed their mind by then, it doesn't.",
+		title: "It doesn't give up",
+	},
+	{
+		text: "/backfill-bans compares the ban lists of all your servers and adds what's missing. It only bans people who are members there, unless you tell it otherwise.",
+		title: "Old bans as well",
+	},
+];
+
+const permissions = [
+	{ name: "Ban Members", text: "To ban and unban." },
+	{ name: "View Audit Log", text: "To notice a ban or an unban, and who made it." },
+	{ name: "Manage Server", text: "To add old bans in bulk, with /backfill-bans." },
+];
+
+const command = `docker run -d \\
+  --name discord-ban-sync \\
+  --stop-timeout 30 \\
+  -e DISCORD_TOKEN=your-bot-token-here \\
+  -e GUILD_IDS=123456789012345678,987654321098765432 \\
+  ghcr.io/almeidx/discord-ban-sync:latest`;
+---
+
+<LandingLayout
+	action="Run your own"
+	description="A Discord bot that copies bans and unbans between your servers. Ban someone in one, and they're banned in all of them. Free, and hosted by you."
+	heading="Ban them once, in every server."
+	lede="Discord Ban Sync is a bot for communities with more than one Discord server. Ban someone in one of them, and the others follow."
+	license="Apache-2.0"
+	page="/discord-ban-sync"
+	title="Discord Ban Sync: one ban for all your servers"
+>
+	<section>
+		<h2 class="sr-only">Try it</h2>
+		<ul aria-live="polite" class="grid gap-4 sm:grid-cols-3">
+			{servers.map((server) => {
+				const { author, reason } = auditLogEntry(decision, server);
+				return (
+					<li class="flex flex-col rounded-lg border p-4" data-banned data-server={server}>
+						<h3 class="font-semibold">{server}</h3>
+						<p class="mt-3 flex items-baseline justify-between gap-2">
+							<span class="font-mono text-sm">spam_bot_42</span>
+							<b class="status text-sm">Banned</b>
+						</p>
+						<p class="mt-2 mb-4 text-muted-foreground text-sm sm:min-h-10">
+							<b class="font-semibold text-foreground">
+								<span data-author>{author}</span>:
+							</b>{" "}
+							<span data-reason>{reason}</span>
+						</p>
+						<button
+							class="mt-auto cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-muted"
+							type="button"
+						>
+							Unban
+						</button>
+					</li>
+				);
+			})}
+		</ul>
+		<p class="mt-3 text-muted-foreground text-sm">
+			Pretend servers, with the audit log entries the bot writes. Try unbanning in one of them.
+		</p>
+	</section>
+
+	<Facts facts={facts} />
+
+	<section>
+		<h2 class="font-bold text-2xl">It asks for three permissions</h2>
+		<dl class="mt-4 border-b">
+			{permissions.map(({ name, text }) => (
+				<div class="grid gap-x-6 border-t py-3 sm:grid-cols-[10rem_1fr]">
+					<dt class="font-semibold">{name}</dt>
+					<dd class="text-muted-foreground">{text}</dd>
+				</div>
+			))}
+		</dl>
+		<p class="mt-3 text-muted-foreground text-sm">
+			If one is missing in a server, the bot's log says which, and what won't work without it.
+		</p>
+	</section>
+
+	<div slot="install">
+		<p class="text-sm">
+			<b>1. Create a bot</b> in Discord's{" "}
+			<ExternalLink href="https://discord.com/developers/applications">developer portal</ExternalLink>, and add it to
+			each of your servers.
+		</p>
+		<Command class="mt-5" command={command} note="with its token and your server IDs." title="2. Start it" />
+		<p class="mt-3 text-sm">
+			Then try <code class="font-mono">/ping</code> in one of the servers. The{" "}
+			<ExternalLink href="https://github.com/almeidx/discord-ban-sync#readme">README</ExternalLink> covers Docker
+			Compose, running it without Docker, and deleting messages along with a ban.
+		</p>
+	</div>
+</LandingLayout>
+
+<style>
+	.status {
+		color: var(--muted-foreground);
+	}
+
+	[data-banned] .status {
+		color: var(--accent);
+	}
+</style>
+
+<script>
+	import { auditLogEntry, type Decision } from "@/lib/ban-log";
+
+	/** Roughly how the bot goes about it: one server after another. */
+	const STEP_MS = 350;
+
+	const cards = [...document.querySelectorAll<HTMLElement>("[data-server]")];
+	let timers: number[] = [];
+
+	function show(card: HTMLElement, decision: Decision) {
+		const { author, reason } = auditLogEntry(decision, card.dataset.server!);
+		const isBanned = decision.action === "ban";
+		card.toggleAttribute("data-banned", isBanned);
+		card.querySelector(".status")!.textContent = isBanned ? "Banned" : "Not banned";
+		card.querySelector("[data-author]")!.textContent = author;
+		card.querySelector("[data-reason]")!.textContent = reason;
+		card.querySelector("button")!.textContent = isBanned ? "Unban" : "Ban";
+	}
+
+	for (const card of cards) {
+		card.querySelector("button")!.addEventListener("click", () => {
+			const decision: Decision = {
+				action: card.hasAttribute("data-banned") ? "unban" : "ban",
+				origin: card.dataset.server!,
+			};
+
+			for (const timer of timers) clearTimeout(timer);
+			show(card, decision);
+			timers = cards
+				.filter((other) => other !== card)
+				.map((other, index) => window.setTimeout(() => show(other, decision), (index + 1) * STEP_MS));
+		});
+	}
+</script>

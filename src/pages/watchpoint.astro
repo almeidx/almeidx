@@ -1,0 +1,114 @@
+---
+import Facts from "@/components/facts.astro";
+import Install from "@/components/install.astro";
+import Screenshot from "@/components/screenshot.astro";
+import { projects } from "@/data/projects";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const [apps, performance] = projects.find((project) => project.page === "/watchpoint")!.screenshots!;
+
+/** Tabs of the Windows Task Manager, and where to find the same thing here. */
+const tabs = [
+	{ name: "Apps", text: "Grouped by app, and split into apps, background and system.", windows: "Processes" },
+	{ name: "Processes", text: "Every process, with its PID, status, user and command line.", windows: "Details" },
+	{ name: "Performance", text: "Graphs for the CPU, memory, disks, network and GPU.", windows: "Performance" },
+	{ name: "Services", text: "systemd's, to start, stop and restart.", windows: "Services" },
+];
+
+const savings = [
+	{
+		text: "Minimize the window and Watchpoint stops measuring until you come back.",
+		title: "Nobody's looking, so it stops",
+	},
+	{
+		text: "NVIDIA's library alone takes about 20 MB, so it's loaded only while GPU figures are on screen. Services are checked only while their tab is open.",
+		title: "It measures what you can see",
+	},
+	{
+		text: "Once it's running, each new reading reuses the memory of an earlier one instead of asking for more.",
+		title: "It reuses its memory",
+	},
+	{
+		text: "Native C++ and Qt, in a package smaller than most photos. There's no browser hiding inside.",
+		title: "There isn't much of it",
+	},
+];
+---
+
+<LandingLayout
+	description="The Windows Task Manager, for Linux. Native, light, and laid out the way you remember. See what's using your CPU, memory, disk and GPU, and end it."
+	heading="The Task Manager you know, on Linux."
+	lede="See what's using your CPU, memory, disk and GPU, and end it. Laid out like the one in Windows, and light enough to leave open."
+	license="Apache-2.0"
+	page="/watchpoint"
+	title="Watchpoint: Task Manager for Linux"
+>
+	<Screenshot
+		class="rounded-lg border"
+		screenshot={performance!}
+		sizes="(min-width: 896px) 864px, 100vw"
+		widths={[640, 864, 1728]}
+	/>
+
+	<section>
+		<h2 class="font-bold text-2xl">If you know the Windows one, you know this one</h2>
+		<table class="tabs-table mt-4 w-full text-left">
+			<thead class="text-muted-foreground text-sm">
+				<tr>
+					<th class="font-normal" scope="col">
+						In Windows
+					</th>
+					<th class="font-normal" scope="col">
+						In Watchpoint
+					</th>
+					<th class="hidden font-normal sm:table-cell" scope="col">
+						What's there
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				{tabs.map(({ name, text, windows }) => (
+					<tr>
+						<td>{windows}</td>
+						<th class="font-semibold" scope="row">
+							{name}
+						</th>
+						<td class="hidden text-muted-foreground sm:table-cell">{text}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+		<p class="mt-3 text-muted-foreground text-sm">There's no App history, Startup apps or Users tab.</p>
+	</section>
+
+	<section>
+		<h2 class="font-bold text-2xl">A task manager shouldn't be the thing slowing you down</h2>
+		<Facts class="mt-5" facts={savings} />
+	</section>
+
+	<section>
+		<h2 class="font-bold text-2xl">End, kill, suspend, resume</h2>
+		<p class="mt-3 max-w-prose text-muted-foreground">
+			Ask a process to quit, or don't ask. Pause one and pick it up later. For processes you don't own, Watchpoint
+			brings up an admin prompt. Search takes a name, a PID or part of a command line, and any process will show you
+			where its file lives.
+		</p>
+		<Screenshot
+			class="mt-6 rounded-lg border"
+			screenshot={apps!}
+			sizes="(min-width: 896px) 864px, 100vw"
+			widths={[640, 864, 1728]}
+		/>
+	</section>
+
+	<Install deb="Debian 13, Ubuntu 26.04" name="watchpoint" rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10" slot="install">
+		<p class="mt-1 text-muted-foreground">Arch is the main target. The other two packages get less testing.</p>
+	</Install>
+</LandingLayout>
+
+<style>
+	.tabs-table :is(td, th) {
+		border-bottom: 1px solid var(--border);
+		padding: 0.6rem 1rem 0.6rem 0;
+	}
+</style>

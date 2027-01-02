@@ -55,6 +55,13 @@
 	}
 }
 
+/* Landing pages are separate documents; the client router only covers the main pages. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
 :root {
 	--slide-direction: 1;
 }

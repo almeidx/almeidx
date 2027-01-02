@@ -23,6 +23,8 @@ export interface Project {
 	description: string;
 	icon: string;
 	npm?: string;
+	/** Route of the project's own landing page on this site. */
+	page?: string;
 	repo: string;
 	screenshots?: Screenshot[];
 	title: string;
@@ -63,6 +65,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A native GUI application for managing Node.js versions",
 				icon: "versi.svg",
+				page: "/versi",
 				repo: "almeidx/versi",
 				screenshots: [
 					{ alt: "Versi listing the installed Node.js versions by release line", dark: versiDark, light: versiLight },
@@ -72,6 +75,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A native screenshot and screen recording app for KDE Plasma, inspired by ShareX",
 				icon: "blink.svg",
+				page: "/blink",
 				repo: "almeidx/blink",
 				screenshots: [
 					{
@@ -90,6 +94,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A native Linux task manager modelled on the Windows Task Manager",
 				icon: "watchpoint.svg",
+				page: "/watchpoint",
 				repo: "almeidx/watchpoint",
 				screenshots: [
 					{
@@ -108,6 +113,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A desktop browser for S3-compatible object storage",
 				icon: "bucky.svg",
+				page: "/bucky",
 				repo: "almeidx/bucky",
 				screenshots: [{ alt: "Bucky showing the folders and files of a bucket", dark: buckyDark, light: buckyLight }],
 				title: "Bucky",
@@ -115,6 +121,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "A native NextDNS switch for the KDE Plasma system tray",
 				icon: "nextray.svg",
+				page: "/nextray",
 				repo: "almeidx/nextray",
 				title: "Nextray",
 			},
@@ -159,6 +166,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 			{
 				description: "Observe cron jobs without replacing cron: wrap commands, keep history, and get alerts",
 				icon: "uatu.svg",
+				page: "/uatu",
 				repo: "almeidx/uatu",
 				title: "Uatu",
 			},
@@ -166,6 +174,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 				description:
 					"Diff locally installed WordPress plugins against their upstream versions, and upgrade them while keeping your changes",
 				icon: "wpdiff.svg",
+				page: "/wpdiff",
 				repo: "almeidx/wpdiff",
 				title: "wpdiff",
 			},
@@ -178,6 +187,7 @@ export const groups: { projects: Project[]; title: string }[] = [
 				description: "A lightweight, functional Discord bot framework built on @discordjs/core",
 				icon: "discore.svg",
 				npm: "@almeidx/discore",
+				page: "/discore",
 				repo: "almeidx/discore",
 				title: "Discore",
 			},
@@ -185,12 +195,14 @@ export const groups: { projects: Project[]; title: string }[] = [
 				description: "Headless version/update detection for web apps, for refresh-to-update prompts",
 				icon: "version-check.svg",
 				npm: "@almeidx/version-check",
+				page: "/version-check",
 				repo: "almeidx/version-check",
 				title: "Version Check",
 			},
 			{
 				description: "A Discord bot that automatically synchronizes bans between multiple servers",
 				icon: "discord-ban-sync.svg",
+				page: "/discord-ban-sync",
 				repo: "almeidx/discord-ban-sync",
 				title: "Discord Ban Sync",
 			},

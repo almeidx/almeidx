@@ -1,0 +1,56 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Facts from "@/components/facts.astro";
+import Install from "@/components/install.astro";
+import Screenshot from "@/components/screenshot.astro";
+import { projects } from "@/data/projects";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const [screenshot] = projects.find((project) => project.page === "/versi")!.screenshots!;
+
+const facts = [
+	{
+		text: "Installs the newest release of every line you have, and moves your default along with it.",
+		title: "Update All",
+	},
+	{
+		text: "Removes older versions and the ones past their end of life. Your default always stays.",
+		title: "Clean Up",
+	},
+	{
+		text: "Versi is a window on top of fnm, nvm, or pnpm 11 and later. Your terminal keeps working the way it did.",
+		title: "Keep your version manager",
+	},
+];
+---
+
+<LandingLayout
+	description="A native desktop app for managing Node.js versions with fnm, nvm or pnpm. See what's installed, what's out of support, and fix it in two clicks."
+	heading="All your Node.js versions in one window."
+	lede="See what's installed, what's out of date and what's no longer supported. Then fix it in two clicks."
+	license="GPL-3.0"
+	page="/versi"
+	title="Versi: manage your Node.js versions"
+>
+	<Screenshot
+		class="rounded-lg border"
+		screenshot={screenshot!}
+		sizes="(min-width: 896px) 864px, 100vw"
+		widths={[640, 864, 1728]}
+	/>
+
+	<Facts facts={facts} />
+
+	<Install
+		deb="Debian 13, Ubuntu 24.04 or newer"
+		name="versi"
+		rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10, with EPEL enabled"
+		slot="install"
+	>
+		<p class="mt-1">
+			On a Mac, get the zip for your chip from{" "}
+			<ExternalLink href="https://github.com/almeidx/versi/releases/latest">the latest release</ExternalLink>, unzip it
+			and run <code class="font-mono">./install.sh</code>. Versi updates itself from there.
+		</p>
+	</Install>
+</LandingLayout>

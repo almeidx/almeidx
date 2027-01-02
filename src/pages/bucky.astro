@@ -1,0 +1,61 @@
+---
+import Facts from "@/components/facts.astro";
+import Install from "@/components/install.astro";
+import Screenshot from "@/components/screenshot.astro";
+import { projects } from "@/data/projects";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const [screenshot] = projects.find((project) => project.page === "/bucky")!.screenshots!;
+
+const providers = ["Amazon S3", "Backblaze B2", "Cloudflare R2", "DigitalOcean Spaces", "MinIO", "Tigris", "Wasabi"];
+
+const facts = [
+	{
+		text: "Drop files and folders onto the window to upload them. On Wayland, drag objects out into your file manager.",
+		title: "Drag files both ways",
+	},
+	{
+		text: "Copy a folder in one bucket and paste it into another, even at a different provider.",
+		title: "Copy across accounts",
+	},
+	{
+		text: "Make a link to a private object that expires when you say, up to 7 days from now.",
+		title: "Share for an hour",
+	},
+];
+---
+
+<LandingLayout
+	description="A desktop browser for S3-compatible object storage on Linux. Browse, search, upload, share and tidy up buckets on S3, R2, B2 and more."
+	heading="Browse your buckets like any other folder."
+	lede="Bucky is a native Linux app for S3-compatible storage. Folders with tens of thousands of objects stay quick, and it holds as many accounts as you have."
+	license="GPL-3.0"
+	page="/bucky"
+	title="Bucky: a desktop browser for S3 storage"
+>
+	<Screenshot
+		class="rounded-lg border"
+		screenshot={screenshot!}
+		sizes="(min-width: 896px) 864px, 100vw"
+		widths={[640, 864, 1728]}
+	/>
+
+	<section>
+		<h2 class="font-bold text-2xl">Works with what you already pay for</h2>
+		<ul class="mt-4 flex flex-wrap gap-x-7 gap-y-2 font-light text-2xl sm:text-3xl">
+			{providers.map((name) => (
+				<li>{name}</li>
+			))}
+			<li class="text-muted-foreground">and anything else that speaks S3</li>
+		</ul>
+	</section>
+
+	<Facts facts={facts} />
+
+	<Install
+		deb="Debian 13, Ubuntu 24.04 or newer"
+		name="bucky"
+		rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10"
+		slot="install"
+	/>
+</LandingLayout>

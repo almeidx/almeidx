@@ -1,0 +1,114 @@
+---
+import ExternalLink from "@/components/external-link.astro";
+import Install from "@/components/install.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+---
+
+<LandingLayout
+	description="An on/off switch for NextDNS in the KDE Plasma system tray. A small native app around the nextdns command-line client."
+	heading="An on/off switch for NextDNS."
+	lede="Nextray puts the nextdns client in your KDE Plasma tray. Middle-click to turn it on or off, click to change your profile or check that it's working."
+	license="Apache-2.0"
+	page="/nextray"
+	title="Nextray: an on/off switch for NextDNS"
+>
+	<section class="flex flex-col items-center rounded-lg border px-4 py-10 text-center">
+		<button aria-label="NextDNS" aria-pressed="false" class="switch" id="switch" type="button">
+			<svg aria-hidden="true" viewBox="56 38 144 180">
+				<path class="shield" d="M128 48 L190 68 V122 C190 166 162 192 128 208 C94 192 66 166 66 122 V68 Z"></path>
+				<path class="power" d="M146.6 107.8 A28 28 0 1 1 109.4 107.8 M128 90 V126" fill="none"></path>
+			</svg>
+		</button>
+
+		<div aria-live="polite">
+			<p class="mt-6 font-bold text-2xl" id="state">
+				NextDNS is off
+			</p>
+			<p class="mt-2 whitespace-nowrap font-mono text-xs sm:text-base">
+				$ systemctl <span id="verb">disable</span> --now nextdns.service
+			</p>
+		</div>
+
+		<p class="mt-6 max-w-md text-muted-foreground">
+			That's the command it saves you from typing. There isn't much more to it, and it sleeps until something changes.
+		</p>
+	</section>
+
+	<Install
+		deb="Debian 13, Ubuntu 26.04"
+		debPrerequisites={[
+			"sudo curl -fsSL https://repo.nextdns.io/nextdns.gpg -o /etc/apt/keyrings/nextdns.gpg",
+			'echo "deb [signed-by=/etc/apt/keyrings/nextdns.gpg] https://repo.nextdns.io/deb stable main" |',
+			"  sudo tee /etc/apt/sources.list.d/nextdns.list",
+		].join("\n")}
+		name="nextray"
+		rpm="RHEL 10, AlmaLinux 10, Rocky Linux 10"
+		rpmPrerequisites="sudo curl -Ls https://repo.nextdns.io/nextdns.repo -o /etc/yum.repos.d/nextdns.repo"
+		slot="install"
+	>
+		<p class="mt-1">
+			On Arch, install{" "}
+			<ExternalLink href="https://aur.archlinux.org/packages/nextdns">nextdns from the AUR</ExternalLink> first. CachyOS
+			already has it. Then paste in your profile ID from{" "}
+			<ExternalLink href="https://my.nextdns.io">my.nextdns.io</ExternalLink>.
+		</p>
+		<p class="mt-4 text-muted-foreground">Nextray is a separate project and isn't made by NextDNS.</p>
+	</Install>
+</LandingLayout>
+
+<style>
+	/* Grey when off, and the blue of Nextray's icon when on. */
+	.switch {
+		--shield: light-dark(#8d9096, #5b5e65);
+
+		width: 10rem;
+		cursor: pointer;
+		border-radius: 30%;
+		transition: scale 0.15s;
+	}
+
+	.switch[aria-pressed="true"] {
+		--shield: light-dark(#2f5fe0, #4f7df5);
+	}
+
+	.switch:active {
+		scale: 0.95;
+	}
+
+	.switch:focus-visible {
+		outline: 3px solid var(--foreground);
+		outline-offset: 3px;
+	}
+
+	.shield {
+		fill: var(--shield);
+		stroke: var(--shield);
+		stroke-linejoin: round;
+		stroke-width: 12;
+		transition:
+			fill 0.3s,
+			stroke 0.3s;
+	}
+
+	.power {
+		stroke: var(--background);
+		stroke-linecap: round;
+		stroke-width: 14;
+	}
+</style>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>("#switch")!;
+
+	function toggle() {
+		const on = button.ariaPressed !== "true";
+		button.ariaPressed = String(on);
+		document.querySelector("#state")!.textContent = on ? "NextDNS is on" : "NextDNS is off";
+		document.querySelector("#verb")!.textContent = on ? "enable" : "disable";
+	}
+
+	button.addEventListener("click", toggle);
+	// Middle-click works as in the tray, and must not start the browser's autoscroll.
+	button.addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault());
+	button.addEventListener("auxclick", (event) => event.button === 1 && toggle());
+</script>

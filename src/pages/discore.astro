@@ -1,0 +1,86 @@
+---
+import CodeBlock from "@/components/code-block.astro";
+import Command from "@/components/command.astro";
+import ExternalLink from "@/components/external-link.astro";
+import Facts from "@/components/facts.astro";
+import LandingLayout from "@/layouts/landing-layout.astro";
+
+const code = `const roll = defineCommand({
+	data: {
+		name: "roll",
+		description: "Roll a die",
+		options: [
+			{
+				name: "sides",
+				description: "How many sides it has",
+				type: ApplicationCommandOptionType.Integer,
+				required: true,
+			},
+			{
+				name: "reason",
+				description: "What it decides",
+				type: ApplicationCommandOptionType.String,
+			},
+		],
+	},
+	handler: async (ctx) => {
+		const { sides, reason } = ctx.options;
+		// sides: number, because it's required
+		// reason: string | undefined, because it isn't
+
+		const result = Math.ceil(Math.random() * sides);
+		await ctx.reply({ content: reason ? \`\${reason}: \${result}\` : \`\${result}\` });
+	},
+});`;
+
+// Without `@dev`, npm picks the newest 3.0.0 prerelease by name, which is the build of some pull request.
+const install = `npm install @almeidx/discore discord-api-types \\
+  @discordjs/core@dev @discordjs/rest@dev \\
+  @discordjs/ws@dev @discordjs/collection@dev`;
+
+const facts = [
+	{
+		text: "defineCommand, defineButton, defineModal, defineEvent. There are no classes to extend.",
+		title: "It's all functions",
+	},
+	{
+		text: "Put a user's ID in a button, match it with a pattern, and read it back from ctx.params when someone clicks.",
+		title: "Buttons that remember",
+	},
+	{
+		text: "ctx.awaitComponent() gives you the next click, and ctx.awaitModal() the filled-in form, right where you asked.",
+		title: "Wait for an answer",
+	},
+	{
+		text: "Hooks run before and after your commands, and when one fails. Set them for one command, or for the whole bot.",
+		title: "One place for the rest",
+	},
+];
+---
+
+<LandingLayout
+	description="A small Discord bot framework on top of @discordjs/core. Commands, buttons and modals as plain functions, with options typed from their definition."
+	heading="Discord bots, written as functions."
+	lede="Discore is a small framework on top of @discordjs/core. Describe a command, and its options arrive with the right types."
+	license="Apache-2.0"
+	page="/discore"
+	title="Discore: a small Discord bot framework"
+>
+	<CodeBlock code={code} />
+
+	<Facts facts={facts} />
+
+	<div slot="install">
+		<Command command={install} title="Discore, and the packages it builds on" />
+		<p class="mt-3 text-sm">
+			For Node.js 22.19 or newer. The{" "}
+			<ExternalLink href="https://github.com/almeidx/discore#quick-start">README</ExternalLink> has a whole bot to start
+			from, and there are{" "}
+			<ExternalLink href="https://github.com/almeidx/discore/tree/main/examples">examples</ExternalLink> for everything
+			above.
+		</p>
+		<p class="mt-1 text-muted-foreground text-sm">
+			It's an alpha, and it needs development versions of @discordjs/core. Expect things to change.
+		</p>
+	</div>
+</LandingLayout>
